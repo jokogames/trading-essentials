@@ -678,6 +678,11 @@ local function InstallApi()
     G.ItemLocation = {
         CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end,
     }
+    -- Only the shift modifier is pressed in tests, and it is the default for every action.
+    G.IsModifiedClick = function(action)
+        assert(type(action) == "string")
+        return world.shiftDown == true
+    end
     G.InCombatLockdown = function() return world.inCombat == true end
     G.SetOverrideBinding = function(owner, _, key, command)
         assert(owner ~= nil and type(key) == "string" and command:find("^CLICK .+:LeftButton$"))
@@ -694,6 +699,32 @@ local function InstallApi()
         GetRecipesTracked = function(isRecraft)
             assert(type(isRecraft) == "boolean")
             return isRecraft and world.trackedRecrafts or world.trackedRecipes
+        end,
+        IsRecipeTracked = function(recipeID, isRecraft)
+            assert(type(recipeID) == "number" and type(isRecraft) == "boolean")
+            for _, tracked in ipairs(isRecraft and world.trackedRecrafts or world.trackedRecipes) do
+                if tracked == recipeID then
+                    return true
+                end
+            end
+            return false
+        end,
+        SetRecipeTracked = function(recipeID, tracked, isRecraft)
+            assert(type(recipeID) == "number" and type(tracked) == "boolean" and type(isRecraft) == "boolean")
+            local list = isRecraft and world.trackedRecrafts or world.trackedRecipes
+            for index = #list, 1, -1 do
+                if list[index] == recipeID then
+                    table.remove(list, index)
+                end
+            end
+            if tracked then
+                table.insert(list, recipeID)
+            end
+        end,
+        -- Opens the profession window on a recipe the character knows.
+        OpenRecipe = function(recipeID)
+            assert(type(recipeID) == "number")
+            world.openedRecipe = recipeID
         end,
         GetRecipeSchematic = function(recipeID, isRecraft)
             assert(type(isRecraft) == "boolean")

@@ -86,7 +86,37 @@ local function ShowRowTooltip(owner, row)
     if profit and profit.timeToSell then
         UI.AddValueLine(GameTooltip, L["Time to sell"], ns.FormatDuration(profit.timeToSell))
     end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L["Click to open the recipe, Shift-click to track it."], 0.5, 0.5, 0.5, true)
     GameTooltip:Show()
+end
+
+local function KnowsRecipe(row)
+    for _, key in ipairs(row.crafters) do
+        if key == ns.playerKey then
+            return true
+        end
+    end
+    return false
+end
+
+-- Shift-click tracks the recipe, as in the profession window, which puts it on the
+-- shopping list; a plain click opens it there. Both only work for the character
+-- logged in.
+local function OnRowClick(_, row)
+    if not KnowsRecipe(row) then
+        local crafters = {}
+        for index, key in ipairs(row.crafters) do
+            crafters[index] = ns.ColoredCharacterName(key)
+        end
+        ns.Print(L["This recipe is known by %s."]:format(table.concat(crafters, ", ")))
+        return
+    end
+    if IsModifiedClick("RECIPEWATCHTOGGLE") then
+        C_TradeSkillUI.SetRecipeTracked(row.recipeID, not C_TradeSkillUI.IsRecipeTracked(row.recipeID, false), false)
+    else
+        C_TradeSkillUI.OpenRecipe(row.recipeID)
+    end
 end
 
 local function Refresh()
@@ -150,6 +180,7 @@ UI.RegisterTab({
             },
             sort = { key = "totalGain", ascending = false },
             onEnter = ShowRowTooltip,
+            onClick = OnRowClick,
         })
         craftsTable:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -tilesHeight - UI.GAP)
         craftsTable:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, FOOTER_HEIGHT)

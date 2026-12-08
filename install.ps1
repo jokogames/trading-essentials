@@ -13,7 +13,8 @@
     -Confirm:$false to skip the question.
 
 .PARAMETER WowPath
-    The World of Warcraft installation folder, the one containing _retail_.
+    The World of Warcraft installation folder, the one containing _retail_. By default,
+    the one the Battle.net installer recorded in the registry.
 
 .EXAMPLE
     .\install.ps1
@@ -28,11 +29,30 @@
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
 param(
     [switch] $Clean,
-    [string] $WowPath = 'C:\Program Files (x86)\World of Warcraft'
+    [string] $WowPath
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# The Battle.net installer records the game as an uninstallable program, wherever it is.
+function Find-WowPath {
+    $keys = @(
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\World of Warcraft',
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\World of Warcraft'
+    )
+    foreach ($key in $keys) {
+        $entry = Get-ItemProperty -LiteralPath $key -Name 'InstallLocation' -ErrorAction SilentlyContinue
+        if ($entry -and $entry.InstallLocation) {
+            return $entry.InstallLocation
+        }
+    }
+    return 'C:\Program Files (x86)\World of Warcraft'
+}
+
+if (-not $WowPath) {
+    $WowPath = Find-WowPath
+}
 
 $addonName = 'TradingEssentials'
 $tocName = "$addonName.toc"

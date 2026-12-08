@@ -5525,6 +5525,35 @@ test("the Crafts tab says how to add recipes, and follows the selected character
     eq(TradingEssentialsMainFrame.Tabs[TradingEssentialsMainFrame.selectedTab]:GetText(), "Crafts", "its own command")
 end)
 
+test("clicking a craft opens its recipe, and Shift-click tracks it for the shopping list", function()
+    local ns, world = craftsFixture()
+    local list = openCrafts(ns)
+    local flask = craftRow(ns.Crafting.GetRows(), 11)
+    list.onClick(UIParent, flask)
+    eq(world.openedRecipe, 11)
+
+    world.openedRecipe = nil
+    world.shiftDown = true
+    list.onClick(UIParent, flask)
+    eq(world.openedRecipe, nil, "Shift-click does not open it")
+    eq(table.concat(world.trackedRecipes, ","), "11")
+    list.onClick(UIParent, flask)
+    eq(#world.trackedRecipes, 0, "a second Shift-click stops tracking it")
+end)
+
+test("a craft known only by another character cannot be opened or tracked here", function()
+    local ns, world = craftsFixture()
+    local list = openCrafts(ns)
+    local flask = craftRow(ns.Crafting.GetRows(), 11)
+    flask.crafters = { "Alt-Hyjal" }
+    list.onClick(UIParent, flask)
+    world.shiftDown = true
+    list.onClick(UIParent, flask)
+    eq(world.openedRecipe, nil)
+    eq(#world.trackedRecipes, 0)
+    eq(has(world.printed[#world.printed], "This recipe is known by"), true)
+end)
+
 test("a craft's tooltip lists its components, what is missing and what it earns", function()
     local ns = craftsFixture()
     local list = openCrafts(ns)

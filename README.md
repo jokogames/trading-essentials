@@ -17,7 +17,7 @@ The script copies `TradingEssentials.toc`, the files it lists and the textures o
 | Option | Effect |
 | --- | --- |
 | `-Clean` | Also deletes Trading Essentials' saved data (history, stock, gold) on all accounts, including the `.bak` backup. This cannot be undone: you are asked to confirm, and WoW must be closed. |
-| `-WowPath <folder>` | The WoW folder, the one containing `_retail_`, if it is not in the standard location. |
+| `-WowPath <folder>` | The WoW folder, the one containing `_retail_`, if the one recorded in the registry by the Battle.net installer is not the right one. |
 | `-WhatIf` | Shows what would be done, without changing anything. |
 
 The installed folder is replaced every time, so keep nothing in it. Saved data lives elsewhere and only `-Clean` touches it. If an existing `TradingEssentials` folder did not come from this script (another addon, a link, a working copy), the script stops without touching it.
@@ -63,7 +63,7 @@ The **Order** section, at the end of the same page, puts three things in the ord
 | Tab | Content |
 | --- | --- |
 | **Stock** | The tab the window opens on. Tradable items, filtered by location (bags, personal bank, shared stock, mail, auction house), as a grid of large item icons with the quantity in the bottom right corner, as in the bags, or, with the buttons at the top right, as a list with the change over 7 days and an estimated value. The window remembers the view. **Show bound items**, at the bottom right, adds the bound items, which are always counted but hidden by default; item tooltips follow the same choice. |
-| **Crafts** | What your recipes can make from your stock, and what each craft would earn at the auction house: how many crafts the stock allows, the cost of a craft, its sale after the cut, the gain per craft, the margin and the total gain, best first. **Craftable now**, **Missing a few** (some components held, not all) or **All**; **Show unprofitable crafts**, at the bottom right, adds the crafts that lose money or have no known price. A row's tooltip lists the components held and needed, what buying the missing ones costs, and how the item sells. See [Crafts](#crafts). |
+| **Crafts** | What your recipes can make from your stock, and what each craft would earn at the auction house: how many crafts the stock allows, the cost of a craft, its sale after the cut, the gain per craft, the margin and the total gain, best first. **Craftable now**, **Missing a few** (some components held, not all) or **All**; **Show unprofitable crafts**, at the bottom right, adds the crafts that lose money or have no known price. A row's tooltip lists the components held and needed, what buying the missing ones costs, and how the item sells. Click a row to open the recipe in the profession window, Shift-click it to track the recipe (and put it on the shopping list); both need the logged-in character to know it. See [Crafts](#crafts). |
 | **Auctions** | History of sales, purchases, listings, expiries and cancellations, plus your active auctions, marked when undercut. |
 | **Stats** | Net result, profit on sales, sales, purchases, fees, sell-through, stock value and gold change, over 7, 30 or 90 days or all time, with the result per day and per item, which the search box narrows by name. See [What each item earns](#what-each-item-earns). |
 | **Gold** | Gold curve, change, average per day, best and worst day, peak, the auctions' share of the gains, and the breakdown by holder. |
@@ -146,7 +146,7 @@ The fake client used by the tests draws nothing and reflects my reading of the A
 15. **Quick sell**: the list holds what the bags can sell, a stack posts in one press, the price shown is the one the auction house shows, the deposit matches, and the game's confirmation dialog appears when it wants one. Space, Shift-Space and Backspace work, and Space jumps again once the tab is left. Several copies of an item that does not stack post one after the other.
 16. **Shopping list**: tracked recipes appear with their components, including recrafts. The price given before confirming is what is charged, the purchase arrives in the mail, and the list counts it straight away. Space buys then confirms.
 17. **Stock grid**: the window opens on the Stock tab, as a grid. The grid and list buttons at the top right of the tab show their drawings (four squares, three lines) and their tooltips. In the grid, the icons, their quality border, the highlight on hover and the quantity in the bottom right corner look like the bags, the lines are centred, and the tooltip on a slot is the same as on a row.
-18. **Crafts**: opening a profession window records its recipes (not those of a linked profession or a guild member's); the Crafts tab lists them with the right components, quantities and output, and follows the character menu.
+18. **Crafts**: opening a profession window records its recipes (not those of a linked profession or a guild member's); the Crafts tab lists them with the right components, quantities and output, and follows the character menu. Clicking a row opens the recipe in the profession window; Shift-click tracks or untracks it.
 
 To inspect the data in game: `/dump TradingEssentials.db.ledger[#TradingEssentials.db.ledger]`.
 
