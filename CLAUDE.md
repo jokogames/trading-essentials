@@ -22,11 +22,13 @@ which runs the addon's logic on Lua 5.1 against a strict fake client. `art/` hol
 ```powershell
 python -m pip install "lupa>=2.0"   # Python 3.12; lupa has no wheels for newer releases yet
 python tests/run.py
+luacheck .                           # .luacheckrc declares the game globals used
+stylua .                             # stylua.toml; CI runs stylua --check .
 .\install.ps1                        # then /reload in game
 ```
 
-CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs the test suite on Lua 5.1; it deploys
-nothing. Releases go through CurseForge (docs/development.md).
+CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs luacheck, the StyLua check and the test
+suite on Lua 5.1; it deploys nothing. Releases go through CurseForge (docs/development.md).
 
 ## Decisions
 
@@ -78,3 +80,7 @@ nothing. Releases go through CurseForge (docs/development.md).
   (`C_TradeSkillUI.OpenRecipe`), Shift-click tracks or untracks it (so it lands on the shopping list);
   both only for a recipe the logged-in character knows. `install.ps1` finds WoW through the registry
   (the Battle.net uninstall entry's `InstallLocation`) when `-WowPath` is not given.
+- 2026-12-08: luacheck (`.luacheckrc`, no warning) and StyLua (`stylua.toml`, whole code base
+  formatted) set up, both checked in CI before the tests. The debug global `TradingEssentials` is gone
+  (`/dump TradingEssentialsDB...` instead). `docs/` restored from the old history (it had been dropped
+  by the history rewrite) and brought up to date. LuaLS annotations are still missing.
