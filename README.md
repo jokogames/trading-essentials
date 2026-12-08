@@ -1,6 +1,6 @@
 # Trading Essentials
 
-[![CI](https://github.com/star-racer/trading-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/star-racer/trading-essentials/actions/workflows/ci.yml)
+[![CI](https://github.com/primo-games/trading-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/primo-games/trading-essentials/actions/workflows/ci.yml)
 
 World of Warcraft addon (Retail, 12.1.5) that keeps a record of your auctions and your stock, with statistics.
 

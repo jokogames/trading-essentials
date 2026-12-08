@@ -25,7 +25,7 @@ python tests/run.py
 .\install.ps1                        # then /reload in game
 ```
 
-CI (`.github/workflows/ci.yml`, every push to `main`) runs the test suite on Lua 5.1; it deploys
+CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs the test suite on Lua 5.1; it deploys
 nothing. Releases go through CurseForge (docs/development.md).
 
 ## Decisions
