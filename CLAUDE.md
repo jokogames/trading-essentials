@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Memory of the Trading Essentials repository (`https://github.com/star-racer/trading-essentials`): project
+Memory of the Trading Essentials repository (`https://github.com/jokogames/trading-essentials`): project
 context, standing rules and current status. The global rules are in `~/.claude/CLAUDE.md` (versioned in
 `primo-ideas/claude/CLAUDE.md`); technical documentation is in `docs/` (index: `docs/README.md`).
 
@@ -73,3 +73,8 @@ nothing. Releases go through CurseForge (docs/development.md).
   Multicraft, resourcefulness and concentration are not estimated.
 - 2026-12-01: released as tags `v1.0.0` (on `Trading Essentials v1.0.0`) and `v1.1.0` (with the Crafts
   tab), both pushed. Pushing a tag publishes on CurseForge: only when the user asks.
+- 2026-12-08: the repository is now `jokogames/trading-essentials`.
+- 2026-12-08: in the Crafts tab, a click on a row opens the recipe in the profession window
+  (`C_TradeSkillUI.OpenRecipe`), Shift-click tracks or untracks it (so it lands on the shopping list);
+  both only for a recipe the logged-in character knows. `install.ps1` finds WoW through the registry
+  (the Battle.net uninstall entry's `InstallLocation`) when `-WowPath` is not given.
