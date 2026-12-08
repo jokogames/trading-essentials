@@ -177,13 +177,20 @@ function Crafting.GetRows(characterKey)
                     local possible, missing, components, holdsSome = Analyze(recipe, heldByCharacter[key])
                     local row = rowsByRecipe[recipeID]
                     if not row then
-                        row = { recipeID = recipeID, name = recipe.name, itemID = recipe.outputItemID,
+                        row = {
+                            recipeID = recipeID,
+                            name = recipe.name,
+                            itemID = recipe.outputItemID,
                             outputItemID = recipe.outputItemID,
-                            outputQuantity = recipe.outputQuantity, slots = recipe.slots, crafters = {} }
+                            outputQuantity = recipe.outputQuantity,
+                            slots = recipe.slots,
+                            crafters = {},
+                        }
                         rowsByRecipe[recipeID] = row
                     end
                     row.crafters[#row.crafters + 1] = key
-                    local better = not row.crafter or possible > row.possible
+                    local better = not row.crafter
+                        or possible > row.possible
                         or (possible == row.possible and key < row.crafter)
                     if better then
                         row.crafter, row.possible, row.missing, row.holdsSome = key, possible, missing, holdsSome

@@ -279,8 +279,11 @@ local function AnnounceUndercuts(always)
         count = count + 1
     end
     if count > 0 and (always or count ~= announcedUndercuts) then
-        ns.Print(L["Undercut auctions: %s. The Active list of the Auctions tab marks them."]:format(
-            BreakUpLargeNumbers(count)))
+        ns.Print(
+            L["Undercut auctions: %s. The Active list of the Auctions tab marks them."]:format(
+                BreakUpLargeNumbers(count)
+            )
+        )
     end
     announcedUndercuts = count
 end

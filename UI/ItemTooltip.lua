@@ -38,12 +38,19 @@ local BLOCKS = {
             if not market then
                 return
             end
-            UI.AddValueLine(tooltip, L["AH price (%s ago)"]:format(ns.FormatDuration(time() - market.seenAt)),
-                ns.FormatMoney(market.price))
+            UI.AddValueLine(
+                tooltip,
+                L["AH price (%s ago)"]:format(ns.FormatDuration(time() - market.seenAt)),
+                ns.FormatMoney(market.price)
+            )
             UI.AddValueLine(tooltip, L["On the AH"], ns.FormatCount(market.quantity))
             local change, since = ns.Market.GetChange(item.itemID)
             if change then
-                UI.AddValueLine(tooltip, L["Change since %s"]:format(ns.FormatDay(since)), ns.FormatPercent(change, true))
+                UI.AddValueLine(
+                    tooltip,
+                    L["Change since %s"]:format(ns.FormatDay(since)),
+                    ns.FormatPercent(change, true)
+                )
             end
         end,
     },
@@ -70,8 +77,11 @@ local BLOCKS = {
             end
             if sales then
                 local last = sales.last
-                UI.AddValueLine(tooltip, L["Last sale (%s)"]:format(ns.FormatDay(last.t)),
-                    ns.FormatMoney((last.gross or 0) / (last.qty or 1)))
+                UI.AddValueLine(
+                    tooltip,
+                    L["Last sale (%s)"]:format(ns.FormatDay(last.t)),
+                    ns.FormatMoney((last.gross or 0) / (last.qty or 1))
+                )
             end
         end,
     },

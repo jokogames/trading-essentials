@@ -35,8 +35,14 @@ local function soldMail(name, bid, options)
         money = bid + (options.deposit or 0) - (options.cut or 0),
         daysLeft = options.daysLeft or 30,
         invoice = {
-            type = "seller", name = name, player = options.buyer, bid = bid, buyout = bid,
-            deposit = options.deposit or 0, consignment = options.cut or 0, count = count,
+            type = "seller",
+            name = name,
+            player = options.buyer,
+            bid = bid,
+            buyout = bid,
+            deposit = options.deposit or 0,
+            consignment = options.cut or 0,
+            count = count,
             needsBody = options.needsBody,
         },
     }
@@ -124,8 +130,17 @@ end)
 
 test("a cancellation records its cost and item, and ends the auction", function()
     local ns, world = Mock.Boot()
-    world.owned = { { auctionID = 77, itemKey = { itemID = 2001 }, itemLink = "|Hitem:2001|h[Sword]|h",
-        status = 0, quantity = 1, timeLeftSeconds = 3600, buyoutAmount = 90000 } }
+    world.owned = {
+        {
+            auctionID = 77,
+            itemKey = { itemID = 2001 },
+            itemLink = "|Hitem:2001|h[Sword]|h",
+            status = 0,
+            quantity = 1,
+            timeLeftSeconds = 3600,
+            buyoutAmount = 90000,
+        },
+    }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     eq(#ns.Auctions.GetAll(), 1)
 
@@ -156,7 +171,16 @@ end)
 
 test("ended auctions stop counting as live", function()
     local ns, world = Mock.Boot()
-    world.owned = { { auctionID = 1, itemKey = { itemID = 1001 }, status = 0, quantity = 5, timeLeftSeconds = 60, buyoutAmount = 10 } }
+    world.owned = {
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            status = 0,
+            quantity = 5,
+            timeLeftSeconds = 60,
+            buyoutAmount = 10,
+        },
+    }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     eq(#ns.Auctions.GetAll(), 1)
     world.now = world.now + 61
@@ -217,13 +241,15 @@ end)
 
 test("an expired auction with several attachments counts once, with their total", function()
     local _, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction expired: Herb",
-        items = {
-            { name = "Herb", id = 1001, count = 200, link = "|Hitem:1001|h[Herb]|h" },
-            { name = "Herb", id = 1001, count = 50, link = "|Hitem:1001|h[Herb]|h" },
+    world.mails = {
+        {
+            subject = "Auction expired: Herb",
+            items = {
+                { name = "Herb", id = 1001, count = 200, link = "|Hitem:1001|h[Herb]|h" },
+                { name = "Herb", id = 1001, count = 50, link = "|Hitem:1001|h[Herb]|h" },
+            },
         },
-    } }
+    }
     Mock.Fire("MAIL_SHOW")
     TakeInboxItem(1, 2)
     Mock.CompleteTake()
@@ -236,11 +262,23 @@ end)
 
 test("a purchase uses the invoice price and the attached item", function()
     local _, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction won: Herb (20)",
-        items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
-        invoice = { type = "buyer", name = "Herb", player = "Alice", bid = 60000, buyout = 60000, deposit = 0, consignment = 0, count = 20, commodity = true },
-    } }
+    world.mails = {
+        {
+            subject = "Auction won: Herb (20)",
+            items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
+            invoice = {
+                type = "buyer",
+                name = "Herb",
+                player = "Alice",
+                bid = 60000,
+                buyout = 60000,
+                deposit = 0,
+                consignment = 0,
+                count = 20,
+                commodity = true,
+            },
+        },
+    }
     Mock.Fire("MAIL_SHOW")
     AutoLootMailItem(1)
     local entry = TradingEssentialsDB.ledger[1]
@@ -253,10 +291,12 @@ end)
 
 test("a purchase whose invoice cannot be read has an unknown price, left out of the totals", function()
     local ns, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction won: Herb (20)",
-        items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
-    } }
+    world.mails = {
+        {
+            subject = "Auction won: Herb (20)",
+            items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
+        },
+    }
     Mock.Fire("MAIL_SHOW")
     AutoLootMailItem(1)
     local entry = TradingEssentialsDB.ledger[1]
@@ -279,10 +319,13 @@ end)
 
 test("collection failing on full bags can be retried without double counting", function()
     local _, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction expired: Herb",
-        items = { { name = "Herb", id = 1001, count = 20 } },
-    }, soldMail("Ore", 100) }
+    world.mails = {
+        {
+            subject = "Auction expired: Herb",
+            items = { { name = "Herb", id = 1001, count = 20 } },
+        },
+        soldMail("Ore", 100),
+    }
     Mock.Fire("MAIL_SHOW")
 
     AutoLootMailItem(1)
@@ -307,10 +350,12 @@ end)
 
 test("a failure after a successful partial take does not undo the expiry", function()
     local _, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction expired: Herb",
-        items = { { name = "Herb", id = 1001, count = 200 }, { name = "Herb", id = 1001, count = 50 } },
-    } }
+    world.mails = {
+        {
+            subject = "Auction expired: Herb",
+            items = { { name = "Herb", id = 1001, count = 200 }, { name = "Herb", id = 1001, count = 50 } },
+        },
+    }
     Mock.Fire("MAIL_SHOW")
     TakeInboxItem(1, 2)
     Mock.CompleteTake() -- The mail stays: only MAIL_SUCCESS tells the take worked.
@@ -332,7 +377,10 @@ end)
 test("a pending sale notice and ordinary mail are not recorded", function()
     local _, world = Mock.Boot()
     world.mails = {
-        { subject = "Sale pending: Herb", invoice = { type = "seller_temp_invoice", name = "Herb", bid = 100, deposit = 0, consignment = 5 } },
+        {
+            subject = "Sale pending: Herb",
+            invoice = { type = "seller_temp_invoice", name = "Herb", bid = 100, deposit = 0, consignment = 5 },
+        },
         { subject = "Hello from a friend", money = 500 },
     }
     Mock.Fire("MAIL_SHOW")
@@ -399,7 +447,16 @@ end)
 test("a sale collected from mail ends the matching live auction", function()
     local ns, world = Mock.Boot()
     ns.RememberItem(1001, "Herb")
-    world.owned = { { auctionID = 1, itemKey = { itemID = 1001 }, status = 0, quantity = 50, timeLeftSeconds = 9000, buyoutAmount = 10 } }
+    world.owned = {
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            status = 0,
+            quantity = 50,
+            timeLeftSeconds = 9000,
+            buyoutAmount = 10,
+        },
+    }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     world.mails = { soldMail("Herb", 100, { count = 20 }) }
     Mock.Fire("MAIL_SHOW")
@@ -411,8 +468,22 @@ test("a sale already marked sold is consumed before auctions still on sale", fun
     local ns, world = Mock.Boot()
     ns.RememberItem(1001, "Herb")
     world.owned = {
-        { auctionID = 1, itemKey = { itemID = 1001 }, status = 0, quantity = 50, timeLeftSeconds = 9000, buyoutAmount = 10 },
-        { auctionID = 2, itemKey = { itemID = 1001 }, status = 1, quantity = 20, timeLeftSeconds = 3000, buyoutAmount = 10 },
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            status = 0,
+            quantity = 50,
+            timeLeftSeconds = 9000,
+            buyoutAmount = 10,
+        },
+        {
+            auctionID = 2,
+            itemKey = { itemID = 1001 },
+            status = 1,
+            quantity = 20,
+            timeLeftSeconds = 3000,
+            buyoutAmount = 10,
+        },
     }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     world.mails = { soldMail("Herb", 100, { count = 20 }) }
@@ -441,7 +512,16 @@ test("stock counts every location, and bound items apart", function()
     Mock.SetBagItem(6, 1, 1001, "Herb", 100)
     Mock.SetBagItem(12, 1, 1001, "Herb", 1000)
     world.mails = { { subject = "Hi", items = { { name = "Herb", id = 1001, count = 7 } } } }
-    world.owned = { { auctionID = 1, itemKey = { itemID = 1001 }, status = 0, quantity = 40, timeLeftSeconds = 9000, buyoutAmount = 10 } }
+    world.owned = {
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            status = 0,
+            quantity = 40,
+            timeLeftSeconds = 9000,
+            buyoutAmount = 10,
+        },
+    }
 
     Mock.Fire("BANKFRAME_OPENED")
     Mock.Fire("MAIL_SHOW")
@@ -465,7 +545,7 @@ test("stock counts every location, and bound items apart", function()
 end)
 
 test("bound items are counted in every bank, but leave the value and history alone", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     ns.Ledger.Add({ kind = "sold", itemID = 1001, name = "Herb", qty = 1, gross = 100 })
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
     Mock.SetBagItem(0, 2, 1001, "Herb", 3, { isBound = true })
@@ -488,7 +568,8 @@ end)
 
 test("saved data from before bound items were counted reads as none", function()
     local ns = Mock.Boot()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
     eq(ns.Stockpile.GetItemRow(1001, true).bound.total, 0)
 end)
 
@@ -520,7 +601,16 @@ end)
 
 test("sold auctions no longer count as stock", function()
     local ns, world = Mock.Boot()
-    world.owned = { { auctionID = 1, itemKey = { itemID = 1001 }, status = 1, quantity = 40, timeLeftSeconds = 3000, buyoutAmount = 10 } }
+    world.owned = {
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            status = 1,
+            quantity = 40,
+            timeLeftSeconds = 3000,
+            buyoutAmount = 10,
+        },
+    }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     Mock.RunTimers()
     eq(findRow(ns.Stockpile.GetRows(), 1001), nil)
@@ -531,7 +621,8 @@ test("other characters are summed, and filtered out on request", function()
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
     Mock.Fire("BAG_UPDATE_DELAYED")
     Mock.RunTimers()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 777, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 777, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
 
     eq(findRow(ns.Stockpile.GetRows(), 1001).total, 15, "account")
     eq(findRow(ns.Stockpile.GetRows("Primo-Hyjal"), 1001).total, 10, "filtered")
@@ -584,7 +675,8 @@ test("gold sums characters and the warband bank", function()
     Mock.Fire("PLAYER_MONEY")
     Mock.Fire("BANKFRAME_OPENED")
     Mock.RunTimers()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 250, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 250, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
     eq(ns.Stockpile.GetGold(), 1750, "account")
     eq(ns.Stockpile.GetGold("Primo-Hyjal"), 1000, "character")
 end)
@@ -625,7 +717,7 @@ end
 local PLAYER_KEY = "Primo-Hyjal"
 
 test("each holder records its own gold, one point a day at most", function()
-    local ns, world = Mock.Boot({ money = 1000 })
+    local _, world = Mock.Boot({ money = 1000 })
     world.money = 1500
     Mock.Fire("PLAYER_MONEY")
     Mock.RunTimers()
@@ -744,7 +836,11 @@ test("gold can be filtered by character or kind of holder", function()
     eq(ns.Gold.Analyze({ days = 7, holders = "characters" }).current, 3300, "characters")
     eq(ns.Gold.Analyze({ days = 7, holders = "warband" }).current, 4400, "warband")
     eq(ns.Gold.Analyze({ days = 7, char = "Alt-Hyjal" }).current, 2200, "one character")
-    eq(ns.Gold.Analyze({ days = 7, char = "Alt-Hyjal", holders = "warband" }).current, 2200, "a character wins over the holder filter")
+    eq(
+        ns.Gold.Analyze({ days = 7, char = "Alt-Hyjal", holders = "warband" }).current,
+        2200,
+        "a character wins over the holder filter"
+    )
 end)
 
 test("the warband bank is left out until it has been seen", function()
@@ -756,8 +852,9 @@ test("the warband bank is left out until it has been seen", function()
 end)
 
 test("an old alt without history still counts for its known gold", function()
-    local ns, world = Mock.Boot({ money = 100 })
-    TradingEssentialsDB.characters["Old-Hyjal"] = { money = 900, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
+    local ns = Mock.Boot({ money = 100 })
+    TradingEssentialsDB.characters["Old-Hyjal"] =
+        { money = 900, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
     local a = ns.Gold.Analyze({ days = 7 })
     eq(a.current, 1000)
     eq(a.change, 0)
@@ -768,7 +865,16 @@ test("income splits between auctions and the rest, on the same scope", function(
     setCharacterGold(ns, world, PLAYER_KEY, { { -2, 1000 }, { 0, 5000 } })
     setCharacterGold(ns, world, "Alt-Hyjal", { { -2, 1000 }, { 0, 1000 } })
     ns.Ledger.Add({ kind = "sold", itemID = 1, qty = 1, gross = 3000, cut = 150, deposit = 0, t = world.now - 86400 })
-    ns.Ledger.Add({ kind = "sold", itemID = 1, qty = 1, gross = 700, cut = 0, deposit = 0, t = world.now, char = "Alt-Hyjal" })
+    ns.Ledger.Add({
+        kind = "sold",
+        itemID = 1,
+        qty = 1,
+        gross = 700,
+        cut = 0,
+        deposit = 0,
+        t = world.now,
+        char = "Alt-Hyjal",
+    })
 
     local all = ns.Gold.Analyze({ days = 7 })
     eq(all.auctionNet, 2850 + 700)
@@ -837,12 +943,39 @@ end)
 
 local function seedLedger(ns, world)
     local now = world.now
-    ns.Ledger.Add({ kind = "post", t = now - 2 * 86400, itemID = 1001, name = "Herb", qty = 100, unit = 1000, deposit = 500 })
-    ns.Ledger.Add({ kind = "sold", t = now - 1 * 86400, itemID = 1001, name = "Herb", qty = 60, gross = 60000, cut = 3000, deposit = 300 })
+    ns.Ledger.Add({
+        kind = "post",
+        t = now - 2 * 86400,
+        itemID = 1001,
+        name = "Herb",
+        qty = 100,
+        unit = 1000,
+        deposit = 500,
+    })
+    ns.Ledger.Add({
+        kind = "sold",
+        t = now - 1 * 86400,
+        itemID = 1001,
+        name = "Herb",
+        qty = 60,
+        gross = 60000,
+        cut = 3000,
+        deposit = 300,
+    })
     ns.Ledger.Add({ kind = "expired", t = now, itemID = 1001, name = "Herb", qty = 30 })
     ns.Ledger.Add({ kind = "cancel", t = now, itemID = 1001, name = "Herb", qty = 10, cost = 150 })
     ns.Ledger.Add({ kind = "bought", t = now, itemID = 2001, name = "Sword", qty = 1, gross = 20000 })
-    ns.Ledger.Add({ kind = "sold", t = now - 40 * 86400, itemID = 2001, name = "Sword", qty = 1, gross = 90000, cut = 4500, deposit = 0, char = "Alt-Hyjal" })
+    ns.Ledger.Add({
+        kind = "sold",
+        t = now - 40 * 86400,
+        itemID = 2001,
+        name = "Sword",
+        qty = 1,
+        gross = 90000,
+        cut = 4500,
+        deposit = 0,
+        char = "Alt-Hyjal",
+    })
 end
 
 test("the summary reconciles: net equals sales minus purchases minus fees", function()
@@ -860,11 +993,11 @@ test("the net matches the actual change in the player's money", function()
     local ns, world = Mock.Boot()
     seedLedger(ns, world)
     local gold = 0
-    gold = gold - 500             -- Deposit when listing.
+    gold = gold - 500 -- Deposit when listing.
     gold = gold + 60000 + 300 - 3000 -- Sale mail.
-    gold = gold - 150             -- Cancellation.
-    gold = gold - 20000           -- Purchase.
-    gold = gold + 90000 - 4500    -- The alt's old sale.
+    gold = gold - 150 -- Cancellation.
+    gold = gold - 20000 -- Purchase.
+    gold = gold + 90000 - 4500 -- The alt's old sale.
     eq(ns.Stats.Summarize().net, gold)
 end)
 
@@ -928,8 +1061,18 @@ test("day buckets hold on every day of the year, including clock changes", funct
     for day = 1, 365 do
         world.now = os.time({ year = 2027, month = 1, day = day, hour = 12 })
         TradingEssentialsDB.ledger = {}
-        ns.Ledger.Add({ kind = "sold", t = os.time({ year = 2027, month = 1, day = day - 1, hour = 23 }), gross = 100, qty = 1 })
-        ns.Ledger.Add({ kind = "sold", t = os.time({ year = 2027, month = 1, day = day, hour = 1 }), gross = 200, qty = 1 })
+        ns.Ledger.Add({
+            kind = "sold",
+            t = os.time({ year = 2027, month = 1, day = day - 1, hour = 23 }),
+            gross = 100,
+            qty = 1,
+        })
+        ns.Ledger.Add({
+            kind = "sold",
+            t = os.time({ year = 2027, month = 1, day = day, hour = 1 }),
+            gross = 200,
+            qty = 1,
+        })
         local bars = ns.Stats.BuildSeries({ since = ns.Stats.PeriodStart(3) }, 60)
         eq(#bars, 3, "bars on day " .. day)
         eq(bars[1].net, 0, "two days ago, on day " .. day)
@@ -979,10 +1122,16 @@ test("item value prefers Auctionator, then the auction house scan, then recent s
     eq(source, "scan")
     eq(seenAt, world.now)
 
-    rawset(_G, "Auctionator", { API = { v1 = { GetAuctionPriceByItemID = function(caller, id)
-        eq(caller, "TradingEssentials")
-        return id == 1001 and 555 or nil
-    end } } })
+    rawset(_G, "Auctionator", {
+        API = {
+            v1 = {
+                GetAuctionPriceByItemID = function(caller, id)
+                    eq(caller, "TradingEssentials")
+                    return id == 1001 and 555 or nil
+                end,
+            },
+        },
+    })
     price, source = ns.Stats.GetUnitPrice(1001)
     rawset(_G, "Auctionator", nil)
     eq(price, 555)
@@ -992,7 +1141,15 @@ end)
 test("a broken Auctionator does not break Trading Essentials", function()
     local ns = Mock.Boot()
     ns.Ledger.Add({ kind = "sold", itemID = 1001, qty = 1, gross = 100 })
-    rawset(_G, "Auctionator", { API = { v1 = { GetAuctionPriceByItemID = function() error("boom") end } } })
+    rawset(_G, "Auctionator", {
+        API = {
+            v1 = {
+                GetAuctionPriceByItemID = function()
+                    error("boom")
+                end,
+            },
+        },
+    })
     local price, source = ns.Stats.GetUnitPrice(1001)
     rawset(_G, "Auctionator", nil)
     eq(price, 100)
@@ -1031,11 +1188,16 @@ test("existing saved data survives a reload", function()
 end)
 
 test("purchases the first schema recorded at zero become unknown, once", function()
-    Mock.Boot({ db = { schema = 1, ledger = {
-        { kind = "bought", t = 1, itemID = 1001, qty = 1, gross = 0 },
-        { kind = "bought", t = 2, itemID = 1001, qty = 1, gross = 300 },
-        { kind = "sold", t = 3, itemID = 1001, qty = 1, gross = 0 },
-    } } })
+    Mock.Boot({
+        db = {
+            schema = 1,
+            ledger = {
+                { kind = "bought", t = 1, itemID = 1001, qty = 1, gross = 0 },
+                { kind = "bought", t = 2, itemID = 1001, qty = 1, gross = 300 },
+                { kind = "sold", t = 3, itemID = 1001, qty = 1, gross = 0 },
+            },
+        },
+    })
     eq(TradingEssentialsDB.ledger[1].gross, nil, "zero was the missing invoice")
     eq(TradingEssentialsDB.ledger[2].gross, 300, "a known price stays")
     eq(TradingEssentialsDB.ledger[3].gross, 0, "only purchases")
@@ -1151,8 +1313,24 @@ test("the active filter lists live auctions with their remaining time", function
     local tables = captureTables(ns)
     local segments = captureSegments(ns)
     world.owned = {
-        { auctionID = 1, itemKey = { itemID = 1001 }, itemLink = "|Hitem:1001|h[Herb]|h", status = 0, quantity = 5, timeLeftSeconds = 7200, buyoutAmount = 100 },
-        { auctionID = 2, itemKey = { itemID = 1002 }, itemLink = "|Hitem:1002|h[Ore]|h", status = 1, quantity = 2, timeLeftSeconds = 1800, buyoutAmount = 50 },
+        {
+            auctionID = 1,
+            itemKey = { itemID = 1001 },
+            itemLink = "|Hitem:1001|h[Herb]|h",
+            status = 0,
+            quantity = 5,
+            timeLeftSeconds = 7200,
+            buyoutAmount = 100,
+        },
+        {
+            auctionID = 2,
+            itemKey = { itemID = 1002 },
+            itemLink = "|Hitem:1002|h[Ore]|h",
+            status = 1,
+            quantity = 2,
+            timeLeftSeconds = 1800,
+            buyoutAmount = 50,
+        },
     }
     Mock.Fire("OWNED_AUCTIONS_UPDATED")
     ns.UI.Open("auctions")
@@ -1161,7 +1339,9 @@ test("the active filter lists live auctions with their remaining time", function
     local rows = tables[1].rows
     eq(#rows, 2)
     local byName = {}
-    for _, row in ipairs(rows) do byName[row.name] = row end
+    for _, row in ipairs(rows) do
+        byName[row.name] = row
+    end
     eq(byName.Herb.amount, 500, "unit price times quantity")
     eq(byName.Herb.whenText, "2 h")
     eq(byName.Ore.kindText, "Sold, mail pending")
@@ -1212,8 +1392,10 @@ end
 
 test("the character menu lists the account, then this character, then the others", function()
     local ns = Mock.Boot()
-    TradingEssentialsDB.characters["Zed-Hyjal"] = { money = 0, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, class = "WARRIOR", stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Zed-Hyjal"] =
+        { money = 0, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, class = "WARRIOR", stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
     ns.UI.Open("auctions")
 
     local entries = Mock.MenuEntries(firstWithin("WowStyle1DropdownTemplate", TradingEssentialsMainFrame))
@@ -1222,7 +1404,11 @@ test("the character menu lists the account, then this character, then the others
     eq(entries[2].data, PLAYER_KEY, "this character first")
     eq(entries[3].data, "Alt-Hyjal")
     eq(entries[4].data, "Zed-Hyjal")
-    eq(entries[3].text:find("Alt", 1, true) ~= nil and entries[3].text:find("|c", 1, true) == 1, true, "name in class colour")
+    eq(
+        entries[3].text:find("Alt", 1, true) ~= nil and entries[3].text:find("|c", 1, true) == 1,
+        true,
+        "name in class colour"
+    )
     eq(entries[4].text, "Zed", "plain when the class is unknown")
 
     eq(entries[1].isSelected(entries[1].data), true, "account selected by default")
@@ -1238,7 +1424,8 @@ test("the character menu filters every tab, including other characters than this
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
     Mock.Fire("BAG_UPDATE_DELAYED")
     Mock.RunTimers()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} }, auctions = {} }
 
     ns.UI.Open("auctions")
     eq(#tables[1].rows, 6, "history, all characters")
@@ -1258,10 +1445,17 @@ end)
 test("the filter buttons mark the selection, and can be greyed out", function()
     local ns = Mock.Boot()
     local chosen = {}
-    local group = ns.UI.CreateSegments(UIParent, {
-        { value = "a", label = "One" },
-        { value = "b", label = "Two" },
-    }, "a", function(value) table.insert(chosen, value) end)
+    local group = ns.UI.CreateSegments(
+        UIParent,
+        {
+            { value = "a", label = "One" },
+            { value = "b", label = "Two" },
+        },
+        "a",
+        function(value)
+            table.insert(chosen, value)
+        end
+    )
 
     eq(group.buttons.a.Underline:IsShown(), true, "initial selection")
     eq(group.buttons.b.Underline:IsShown(), false)
@@ -1281,7 +1475,7 @@ end)
 -- Stock filters ----------------------------------------------------------------
 
 local function stockFixture()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     local segments = captureSegments(ns)
     ns.Ledger.Add({ kind = "sold", itemID = 1001, name = "Herb", qty = 1, gross = 100 })
@@ -1342,7 +1536,8 @@ end)
 
 test("the shared stock stays visible with a character selected", function()
     local _, list, select = stockFixture()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, stock = { bags = {}, bank = {}, mail = {} }, auctions = {} }
     selectCharacter("Alt-Hyjal")
     eq(rowIDs(list), "", "the alt holds nothing itself")
     select("warband")
@@ -1378,7 +1573,7 @@ local function drawGridLine(grid, line)
 end
 
 local function gridFixture()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     local grids = captureGrids(ns)
     local segments = captureSegments(ns)
@@ -1434,8 +1629,11 @@ test("the view buttons draw their own marks, which show the selected view", func
         eq(button.width, ns.UI.CONTROL_HEIGHT, value .. " is square")
         for _, mark in ipairs(button.Glyph) do
             local rect, box = Mock.Rect(mark), Mock.Rect(button)
-            eq(rect.left >= box.left and rect.right <= box.right and rect.bottom >= box.bottom and rect.top <= box.top,
-                true, value .. " drawing inside its button")
+            eq(
+                rect.left >= box.left and rect.right <= box.right and rect.bottom >= box.bottom and rect.top <= box.top,
+                true,
+                value .. " drawing inside its button"
+            )
         end
     end
     eq(views.buttons.grid.Glyph[1].color[4], 1, "the selected view stands out")
@@ -1490,7 +1688,6 @@ test("stack counts read as in the bags", function()
     eq(ns.UI.FormatStackCount(10000), "10k")
     eq(ns.UI.FormatStackCount(2500000), "2M")
 end)
-
 
 test("the stock shows bound items only when asked, and values only what can be sold", function()
     local ns = Mock.Boot()
@@ -1569,7 +1766,7 @@ test("the stock tiles follow the selected place", function()
 end)
 
 test("the stock tiles sum the filter, and the search only narrows the list", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     local values = captureTileValues(ns)
     local boxes = {}
@@ -1626,7 +1823,13 @@ local function goldFixture()
         table.insert(charts, chart)
         return chart
     end
-    setCharacterGold(ns, world, PLAYER_KEY, { { -5, 1000000 }, { -3, 1400000 }, { -1, 1200000 }, { 0, 1500000 } }, "MAGE")
+    setCharacterGold(
+        ns,
+        world,
+        PLAYER_KEY,
+        { { -5, 1000000 }, { -3, 1400000 }, { -1, 1200000 }, { 0, 1500000 } },
+        "MAGE"
+    )
     setCharacterGold(ns, world, "Alt-Hyjal", { { -5, 300000 }, { 0, 350000 } }, "WARRIOR")
     setWarbandGold(ns, world, { { -5, 2000000 }, { -2, 2500000 } })
     ns.UI.Open("gold")
@@ -1634,13 +1837,15 @@ local function goldFixture()
 end
 
 test("the gold tab draws its chart, table and highlights for the selection", function()
-    local ns, world, breakdown, segments, chart = goldFixture()
+    local _, world, breakdown, segments, chart = goldFixture()
     eq(#breakdown.rows, 3, "three holders")
     eq(breakdown.rows[1].key, "warband", "largest first")
 
     local shown = 0
     for _, line in ipairs(chart.lines) do
-        if line:IsShown() then shown = shown + 1 end
+        if line:IsShown() then
+            shown = shown + 1
+        end
     end
     eq(shown, 5, "six days, five segments")
     eq(chart.Empty:IsShown(), false, "enough history")
@@ -1660,7 +1865,7 @@ test("the gold tab draws its chart, table and highlights for the selection", fun
 end)
 
 test("holder filters grey out while a character is selected", function()
-    local ns, world, breakdown = goldFixture()
+    goldFixture()
     local capture = Mock.Objects()
     local holderGroup
     for _, object in ipairs(capture) do
@@ -1676,7 +1881,7 @@ test("holder filters grey out while a character is selected", function()
 end)
 
 test("the gold chart keeps its marks inside the plot, and shows each point on hover", function()
-    local ns, world, breakdown, segments, chart = goldFixture()
+    local _, _, _, _, chart = goldFixture()
     local plot = Mock.Rect(chart.plot)
     for _, slot in ipairs(chart.slots) do
         if slot:IsShown() then
@@ -1700,7 +1905,7 @@ test("the gold chart keeps its marks inside the plot, and shows each point on ho
 end)
 
 test("the gold chart copes with no data, one day, a flat line and fewer points later", function()
-    local ns, world, breakdown, segments, chart = goldFixture()
+    local _, world, _, _, chart = goldFixture()
 
     chart:SetPoints({})
     eq(chart.Empty:IsShown(), true, "no data")
@@ -1728,7 +1933,7 @@ test("the gold chart copes with no data, one day, a flat line and fewer points l
 end)
 
 test("the gold chart hides what a shorter series no longer uses", function()
-    local ns, world, breakdown, segments, chart = goldFixture()
+    local _, world, _, _, chart = goldFixture()
     local function series(count)
         local points = {}
         for i = 1, count do
@@ -1780,7 +1985,7 @@ test("tabs are only built when first shown", function()
 end)
 
 test("the open tab refreshes when data changes, and a closed window does not", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     ns.UI.Open("auctions")
     eq(#tables[1].rows, 0)
@@ -1796,7 +2001,7 @@ test("the open tab refreshes when data changes, and a closed window does not", f
 end)
 
 test("the stock tab shows locations, value and history", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     ns.Ledger.Add({ kind = "sold", itemID = 1001, name = "Herb", qty = 10, gross = 1000 })
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
@@ -1823,7 +2028,8 @@ end)
 test("items of offline characters still display from saved details", function()
     local ns = Mock.Boot()
     local tables = captureTables(ns)
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, stock = { bags = { [4242] = 3 }, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, stock = { bags = { [4242] = 3 }, bank = {}, mail = {} }, auctions = {} }
     ns.RememberItem(4242, "Rare Gem", 2, 999)
     ns.UI.Open("stock")
     eq(tables[1].rows[1].name, "Rare Gem")
@@ -1833,7 +2039,8 @@ end)
 test("items never seen by this client show a placeholder instead of an error", function()
     local ns = Mock.Boot()
     local tables = captureTables(ns)
-    TradingEssentialsDB.characters["Alt-Hyjal"] = { money = 0, stock = { bags = { [4242] = 3 }, bank = {}, mail = {} }, auctions = {} }
+    TradingEssentialsDB.characters["Alt-Hyjal"] =
+        { money = 0, stock = { bags = { [4242] = 3 }, bank = {}, mail = {} }, auctions = {} }
     ns.UI.Open("stock")
     eq(tables[1].ScrollBox.rendered[1].cells[1].text, "Unknown item")
 end)
@@ -1854,8 +2061,12 @@ test("the stats tab fills its tiles and item table for the chosen period", funct
     eq(#tables[1].rows, 2, "all time")
     local herb, sword
     for _, row in ipairs(tables[1].rows) do
-        if row.itemID == 1001 then herb = row end
-        if row.itemID == 2001 then sword = row end
+        if row.itemID == 1001 then
+            herb = row
+        end
+        if row.itemID == 2001 then
+            sword = row
+        end
     end
     eq(herb.avgSale, 1000, "per unit, over 60 sold")
     eq(herb.avgPurchase, nil, "never bought")
@@ -1911,27 +2122,68 @@ local function layoutFixture()
         Mock.SetBagItem(0, i, itemID, name, 1234 + i)
         Mock.SetBagItem(6, i, itemID, name, 5432)
         Mock.SetBagItem(12, i, itemID, name, 9999)
-        ns.Ledger.Add({ kind = "sold", itemID = itemID, name = name, qty = 1000, gross = 998765400, cut = 49938270, deposit = 123456, t = world.now - i * 86400, char = PLAYER_KEY })
-        ns.Ledger.Add({ kind = "bought", itemID = itemID, name = name, qty = 999, gross = 887654300, t = world.now - i * 43200, char = LONGEST_NAME .. "-Hyjal" })
-        ns.Ledger.Add({ kind = "post", itemID = itemID, name = name, qty = 1, unit = 993456, deposit = 123456, t = world.now - i * 21600 })
+        ns.Ledger.Add({
+            kind = "sold",
+            itemID = itemID,
+            name = name,
+            qty = 1000,
+            gross = 998765400,
+            cut = 49938270,
+            deposit = 123456,
+            t = world.now - i * 86400,
+            char = PLAYER_KEY,
+        })
+        ns.Ledger.Add({
+            kind = "bought",
+            itemID = itemID,
+            name = name,
+            qty = 999,
+            gross = 887654300,
+            t = world.now - i * 43200,
+            char = LONGEST_NAME .. "-Hyjal",
+        })
+        ns.Ledger.Add({
+            kind = "post",
+            itemID = itemID,
+            name = name,
+            qty = 1,
+            unit = 993456,
+            deposit = 123456,
+            t = world.now - i * 21600,
+        })
     end
     world.warbandMoney = GOLD_CAP
     Mock.Fire("BANKFRAME_OPENED")
     Mock.RunTimers()
     Mock.Fire("BANKFRAME_CLOSED")
-    setCharacterGold(ns, world, PLAYER_KEY, { { -60, GOLD_CAP / 2 }, { -30, GOLD_CAP / 4 }, { -2, GOLD_CAP / 3 }, { 0, GOLD_CAP } }, "MAGE")
+    setCharacterGold(
+        ns,
+        world,
+        PLAYER_KEY,
+        { { -60, GOLD_CAP / 2 }, { -30, GOLD_CAP / 4 }, { -2, GOLD_CAP / 3 }, { 0, GOLD_CAP } },
+        "MAGE"
+    )
     for i = 1, 14 do
         local letter = string.char(96 + i)
-        setCharacterGold(ns, world, LONGEST_NAME:sub(1, 11) .. letter .. "-Hyjal", { { -40, GOLD_CAP / 2 }, { 0, GOLD_CAP } }, "WARRIOR")
+        setCharacterGold(
+            ns,
+            world,
+            LONGEST_NAME:sub(1, 11) .. letter .. "-Hyjal",
+            { { -40, GOLD_CAP / 2 }, { 0, GOLD_CAP } },
+            "WARRIOR"
+        )
     end
     local recipes = {}
     for i = 1, 40 do
         recipes[7000 + i] = {
-            name = "A recipe with a really very long name, number " .. i, outputItemID = 5000 + i, outputQuantity = 1,
+            name = "A recipe with a really very long name, number " .. i,
+            outputItemID = 5000 + i,
+            outputQuantity = 1,
             slots = { { tiers = { 5000 + (i % 40) + 1 }, quantity = i % 3 == 0 and 99999 or 1 } },
         }
     end
-    TradingEssentialsDB.characters[PLAYER_KEY].professions = { [171] = { name = "Alchemy", readAt = world.now, recipes = recipes } }
+    TradingEssentialsDB.characters[PLAYER_KEY].professions =
+        { [171] = { name = "Alchemy", readAt = world.now, recipes = recipes } }
     TradingEssentialsDB.ui.showUnprofitable = true -- Rows with losses too, the longest amounts.
     return ns, world
 end
@@ -1941,8 +2193,15 @@ local function overlap(a, b)
 end
 
 local function describe(object, rect)
-    return ("%s %s [%.0f,%.0f %.0f,%.0f] %q"):format(object.kind, tostring(rawget(object, "template") or rawget(object, "frameType") or ""),
-        rect.left, rect.bottom, rect.right, rect.top, tostring(rawget(object, "text") or ""))
+    return ("%s %s [%.0f,%.0f %.0f,%.0f] %q"):format(
+        object.kind,
+        tostring(rawget(object, "template") or rawget(object, "frameType") or ""),
+        rect.left,
+        rect.bottom,
+        rect.right,
+        rect.top,
+        tostring(rawget(object, "text") or "")
+    )
 end
 
 local function isInsideTabButton(object, frame)
@@ -1983,8 +2242,9 @@ local function directChildren(parent)
 end
 
 local function activePane(frame)
-    for _, object in ipairs(directChildren(frame.Inset)) do
-        return object.object, object.rect
+    local first = directChildren(frame.Inset)[1]
+    if first then
+        return first.object, first.rect
     end
 end
 
@@ -1996,8 +2256,14 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         local window = Mock.Rect(frame)
         for _, item in ipairs(visibleContent(frame)) do
             local rect = item.rect
-            eq(rect.left >= window.left and rect.right <= window.right and rect.bottom >= window.bottom and rect.top <= window.top,
-                true, "outside the window: " .. describe(item.object, rect))
+            eq(
+                rect.left >= window.left
+                    and rect.right <= window.right
+                    and rect.bottom >= window.bottom
+                    and rect.top <= window.top,
+                true,
+                "outside the window: " .. describe(item.object, rect)
+            )
         end
     end)
 
@@ -2016,8 +2282,14 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
 
         for _, item in ipairs(visibleContent(activePane(frame))) do
             local rect = item.rect
-            eq(rect.left >= pane.left - 0.01 and rect.right <= pane.right + 0.01 and rect.bottom >= pane.bottom - 0.01 and rect.top <= pane.top + 0.01,
-                true, "outside the pane: " .. describe(item.object, rect))
+            eq(
+                rect.left >= pane.left - 0.01
+                    and rect.right <= pane.right + 0.01
+                    and rect.bottom >= pane.bottom - 0.01
+                    and rect.top <= pane.top + 0.01,
+                true,
+                "outside the pane: " .. describe(item.object, rect)
+            )
         end
     end)
 
@@ -2029,12 +2301,19 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         for i = 1, #children do
             for j = i + 1, #children do
                 local a, b = children[i], children[j]
-                eq(overlap(a.rect, b.rect), false, "overlap: " .. describe(a.object, a.rect) .. " and " .. describe(b.object, b.rect))
+                eq(
+                    overlap(a.rect, b.rect),
+                    false,
+                    "overlap: " .. describe(a.object, a.rect) .. " and " .. describe(b.object, b.rect)
+                )
                 if a.object.kind == "frame" and b.object.kind == "frame" then
                     local horizontal = math.max(a.rect.left - b.rect.right, b.rect.left - a.rect.right)
                     local vertical = math.max(a.rect.bottom - b.rect.top, b.rect.bottom - a.rect.top)
-                    eq(math.max(horizontal, vertical) >= ns.UI.GAP - 0.01, true,
-                        "too close: " .. describe(a.object, a.rect) .. " and " .. describe(b.object, b.rect))
+                    eq(
+                        math.max(horizontal, vertical) >= ns.UI.GAP - 0.01,
+                        true,
+                        "too close: " .. describe(a.object, a.rect) .. " and " .. describe(b.object, b.rect)
+                    )
                 end
             end
         end
@@ -2050,8 +2329,12 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         local dropdown = firstWithin("WowStyle1DropdownTemplate", frame)
         table.insert(controls, { object = dropdown, rect = Mock.Rect(dropdown) })
         for _, child in ipairs(directChildren(frame)) do
-            if child.object ~= dropdown and child.object ~= frame.Inset and not isInsideTabButton(child.object, frame)
-                and child.object.kind == "frame" then
+            if
+                child.object ~= dropdown
+                and child.object ~= frame.Inset
+                and not isInsideTabButton(child.object, frame)
+                and child.object.kind == "frame"
+            then
                 for _, control in ipairs(directChildren(child.object)) do
                     table.insert(controls, control)
                 end
@@ -2059,11 +2342,25 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         end
         eq(#controls >= 2, true, "has controls")
         for i, control in ipairs(controls) do
-            eq(control.rect.bottom >= inset.top - 0.01, true, "above the content: " .. describe(control.object, control.rect))
-            eq(control.rect.left >= window.left + 60, true, "clear of the portrait: " .. describe(control.object, control.rect))
+            eq(
+                control.rect.bottom >= inset.top - 0.01,
+                true,
+                "above the content: " .. describe(control.object, control.rect)
+            )
+            eq(
+                control.rect.left >= window.left + 60,
+                true,
+                "clear of the portrait: " .. describe(control.object, control.rect)
+            )
             for j = i + 1, #controls do
-                eq(overlap(control.rect, controls[j].rect), false,
-                    "controls touching: " .. describe(control.object, control.rect) .. " and " .. describe(controls[j].object, controls[j].rect))
+                eq(
+                    overlap(control.rect, controls[j].rect),
+                    false,
+                    "controls touching: "
+                        .. describe(control.object, control.rect)
+                        .. " and "
+                        .. describe(controls[j].object, controls[j].rect)
+                )
             end
         end
     end)
@@ -2073,10 +2370,17 @@ for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         ns.UI.Open(tab)
         for _, item in ipairs(visibleContent(TradingEssentialsMainFrame)) do
             local object = item.object
-            if object.kind == "text" and object.text ~= "" and not (object.font == "GameFontHighlight") then
+            if object.kind == "text" and object.text ~= "" and object.font ~= "GameFontHighlight" then
                 local available = item.rect.right - item.rect.left
-                eq(object:GetStringWidth() <= available + 0.01, true,
-                    ("text cut: %q is %.0f wide in %.0f"):format(tostring(object.text), object:GetStringWidth(), available))
+                eq(
+                    object:GetStringWidth() <= available + 0.01,
+                    true,
+                    ("text cut: %q is %.0f wide in %.0f"):format(
+                        tostring(object.text),
+                        object:GetStringWidth(),
+                        available
+                    )
+                )
             end
         end
     end)
@@ -2095,7 +2399,11 @@ layoutTest("layout: filter buttons sit side by side, inside their group", functi
                 end
                 eq(#rects >= 2, true, tab .. ": a group has several buttons")
                 for i, rect in ipairs(rects) do
-                    eq(rect.left >= group.left - 0.01 and rect.right <= group.right + 0.01, true, tab .. ": button outside its group")
+                    eq(
+                        rect.left >= group.left - 0.01 and rect.right <= group.right + 0.01,
+                        true,
+                        tab .. ": button outside its group"
+                    )
                     for j = i + 1, #rects do
                         eq(overlap(rect, rects[j]), false, tab .. ": buttons on top of each other")
                     end
@@ -2109,7 +2417,6 @@ layoutTest("layout: nothing spills out of the card or row that holds it", functi
     local ns = layoutFixture()
     for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         ns.UI.Open(tab)
-        local _, pane = activePane(TradingEssentialsMainFrame)
         for _, item in ipairs(visibleContent(activePane(TradingEssentialsMainFrame))) do
             local object = item.object
             local parent = rawget(object, "parent")
@@ -2117,9 +2424,14 @@ layoutTest("layout: nothing spills out of the card or row that holds it", functi
             -- Sort arrows may overhang a narrow column by a few pixels, within the header band.
             if object.kind ~= "line" and holder and not rawget(object, "atlas") then
                 local rect = item.rect
-                eq(rect.left >= holder.left - 0.01 and rect.right <= holder.right + 0.01
-                    and rect.bottom >= holder.bottom - 3 and rect.top <= holder.top + 3,
-                    true, tab .. ": spills out of its parent: " .. describe(object, rect))
+                eq(
+                    rect.left >= holder.left - 0.01
+                        and rect.right <= holder.right + 0.01
+                        and rect.bottom >= holder.bottom - 3
+                        and rect.top <= holder.top + 3,
+                    true,
+                    tab .. ": spills out of its parent: " .. describe(object, rect)
+                )
             end
         end
     end
@@ -2134,8 +2446,14 @@ layoutTest("layout: the highlights fit their card, with the longest amounts", fu
             local parent = rawget(object, "parent")
             for _, sibling in ipairs(directChildren(parent)) do
                 if sibling.object ~= object and sibling.object.kind == "text" then
-                    eq(overlap(item.rect, sibling.rect), false,
-                        "text overlap: " .. describe(object, item.rect) .. " and " .. describe(sibling.object, sibling.rect))
+                    eq(
+                        overlap(item.rect, sibling.rect),
+                        false,
+                        "text overlap: "
+                            .. describe(object, item.rect)
+                            .. " and "
+                            .. describe(sibling.object, sibling.rect)
+                    )
                 end
             end
         end
@@ -2151,21 +2469,27 @@ layoutTest("layout: table columns use the width they are given", function()
     for index, tbl in ipairs(tables) do
         local list = Mock.Rect(tbl.ScrollBox)
         local last = Mock.Rect(tbl.columns[#tbl.columns].header)
-        eq(list.right - last.right <= 12, true,
-            ("table %d leaves %.0f unused beside the scroll bar"):format(index, list.right - last.right))
+        eq(
+            list.right - last.right <= 12,
+            true,
+            ("table %d leaves %.0f unused beside the scroll bar"):format(index, list.right - last.right)
+        )
     end
 end)
 
 layoutTest("layout: tiles do not cut their value, label or note", function()
-    local ns, world = layoutFixture()
+    local ns = layoutFixture()
     for _, tab in ipairs({ "stats", "gold", "stock" }) do
         ns.UI.Open(tab)
         for _, item in ipairs(visibleContent(TradingEssentialsMainFrame)) do
             local object = item.object
             if object.kind == "text" and object.font == "GameFontHighlightLarge" then
                 local parent = Mock.Rect(rawget(object, "parent"))
-                eq(item.rect.left + object:GetStringWidth() <= parent.right, true,
-                    ("%s: value too wide: %q"):format(tab, tostring(object.text)))
+                eq(
+                    item.rect.left + object:GetStringWidth() <= parent.right,
+                    true,
+                    ("%s: value too wide: %q"):format(tab, tostring(object.text))
+                )
             end
         end
     end
@@ -2182,7 +2506,11 @@ layoutTest("layout: table columns fit beside the scroll bar", function()
         local list = Mock.Rect(tbl.ScrollBox)
         for _, column in ipairs(tbl.columns) do
             local header = Mock.Rect(column.header)
-            eq(header.right <= list.right - 2, true, ("table %d: column %s runs into the scroll bar"):format(index, column.key))
+            eq(
+                header.right <= list.right - 2,
+                true,
+                ("table %d: column %s runs into the scroll bar"):format(index, column.key)
+            )
         end
     end
 end)
@@ -2363,7 +2691,8 @@ test("looking one item up gives the same row as the whole stock", function()
     Mock.Fire("BANKFRAME_OPENED")
     Mock.RunTimers()
     TradingEssentialsDB.characters["Alt-Hyjal"] = {
-        money = 0, stock = { bags = { [1001] = 1 }, bank = {}, mail = { [1001] = 5 } },
+        money = 0,
+        stock = { bags = { [1001] = 1 }, bank = {}, mail = { [1001] = 5 } },
         auctions = {
             { auctionID = 1, itemID = 1001, qty = 3, expiresAt = world.now + 3600 },
             { auctionID = 2, itemID = 1001, qty = 50, sold = true, expiresAt = world.now + 3600 },
@@ -2388,7 +2717,9 @@ test("an item's tooltip shows the account's stock, by character and place", func
     Mock.Fire("BANKFRAME_OPENED")
     Mock.RunTimers()
     TradingEssentialsDB.characters["Alt-Hyjal"] = {
-        money = 0, class = "WARRIOR", stock = { bags = {}, bank = {}, mail = { [1001] = 5 } },
+        money = 0,
+        class = "WARRIOR",
+        stock = { bags = {}, bank = {}, mail = { [1001] = 5 } },
         auctions = { { auctionID = 7, itemID = 1001, qty = 3, expiresAt = world.now + 3600 } },
     }
     local text = hoverItem(1001)
@@ -2479,7 +2810,9 @@ test("opening the auction house never scans it, and a scan by hand keeps the low
     SlashCmdList.TRADINGESSENTIALS("scan")
     eq(world.replicateRequests, 1)
     answerScan({
-        auction(1001, 10, 1000), auction(1001, 5, 400), auction(1001, 1, 150),
+        auction(1001, 10, 1000),
+        auction(1001, 5, 400),
+        auction(1001, 1, 150),
         auction(1002, 1, 0), -- Bids only.
         auction(1003, 2, 500, 1), -- Already sold.
         auction(82800, 1, 10), -- A caged pet.
@@ -2491,7 +2824,11 @@ test("opening the auction house never scans it, and a scan by hand keeps the low
     eq(ns.Market.GetItem(1002), nil, "no buyout, no price")
     eq(ns.Market.GetItem(1003), nil, "sold auctions left out")
     eq(ns.Market.GetItem(82800), nil, "caged pets left out")
-    eq(has(world.printed[#world.printed], "Auction house scanned: 1 items priced."), true, world.printed[#world.printed])
+    eq(
+        has(world.printed[#world.printed], "Auction house scanned: 1 items priced."),
+        true,
+        world.printed[#world.printed]
+    )
 end)
 
 test("a large auction house is read a few thousand auctions a frame", function()
@@ -2701,14 +3038,22 @@ test("without Auctionator, item tooltips give the auction house price, its age a
     eq(has(text, "Change since 11/05=+20.0%"), true, "change since a week ago")
     eq(has(text, "Stock value"), false, "nothing held")
 
-    rawset(_G, "Auctionator", { API = { v1 = { GetAuctionPriceByItemID = function() return 999 end } } })
+    rawset(_G, "Auctionator", {
+        API = {
+            v1 = {
+                GetAuctionPriceByItemID = function()
+                    return 999
+                end,
+            },
+        },
+    })
     text = hoverItem(4242)
     rawset(_G, "Auctionator", nil)
     eq(text, "", "Auctionator shows its own price")
 end)
 
 test("item tooltips and the stock tab value the account's stock at the scanned price", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
     Mock.Fire("BANKFRAME_OPENED")
@@ -2728,7 +3073,7 @@ test("item tooltips and the stock tab value the account's stock at the scanned p
 end)
 
 test("a finished scan refreshes the open window", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     Mock.SetBagItem(0, 1, 1001, "Herb", 10)
     Mock.Fire("BANKFRAME_OPENED")
@@ -2746,8 +3091,13 @@ end)
 local function liveAuction(world, auctionID, itemID, unit, options)
     options = options or {}
     return {
-        auctionID = auctionID, itemID = itemID, name = "Item " .. itemID, qty = options.qty or 1,
-        unit = unit, sold = options.sold, expiresAt = world.now + 3600,
+        auctionID = auctionID,
+        itemID = itemID,
+        name = "Item " .. itemID,
+        qty = options.qty or 1,
+        unit = unit,
+        sold = options.sold,
+        expiresAt = world.now + 3600,
     }
 end
 
@@ -2843,8 +3193,11 @@ test("leaving the mailbox sums up what was collected", function()
     world.mails = {
         soldMail("Herb", 1000, { cut = 50, deposit = 20 }),
         soldMail("Ore", 500, { cut = 25 }),
-        { subject = "Auction won: Gem", items = { { name = "Gem", id = 1003, count = 1 } },
-            invoice = { type = "buyer", name = "Gem", bid = 300, buyout = 300, deposit = 0, consignment = 0, count = 1 } },
+        {
+            subject = "Auction won: Gem",
+            items = { { name = "Gem", id = 1003, count = 1 } },
+            invoice = { type = "buyer", name = "Gem", bid = 300, buyout = 300, deposit = 0, consignment = 0, count = 1 },
+        },
         { subject = "Auction expired: Herb", items = { { name = "Herb", id = 1001, count = 5 } } },
         { subject = "Auction expired: Ore", items = { { name = "Ore", id = 1002, count = 2 } } },
     }
@@ -2856,8 +3209,11 @@ test("leaving the mailbox sums up what was collected", function()
     eq(#world.printed, 0, "nothing said while collecting")
     Mock.Fire("MAIL_CLOSED")
     eq(#world.printed, 1)
-    eq(has(world.printed[1], "Collected from the mail: 2 sales, 1445c received; 1 purchases, 300c paid; 2 expired."),
-        true, world.printed[1])
+    eq(
+        has(world.printed[1], "Collected from the mail: 2 sales, 1445c received; 1 purchases, 300c paid; 2 expired."),
+        true,
+        world.printed[1]
+    )
 
     Mock.Fire("MAIL_SHOW")
     Mock.Fire("MAIL_CLOSED")
@@ -2902,8 +3258,14 @@ end
 test("prices are read as players write them", function()
     local ns = Mock.Boot()
     local cases = {
-        ["12g50s25c"] = 125025, ["50s"] = 5000, ["75c"] = 75, ["12G"] = 120000, ["1g5c"] = 10005,
-        ["12"] = 120000, ["12.5"] = 125000, [".5"] = 5000,
+        ["12g50s25c"] = 125025,
+        ["50s"] = 5000,
+        ["75c"] = 75,
+        ["12G"] = 120000,
+        ["1g5c"] = 10005,
+        ["12"] = 120000,
+        ["12.5"] = 125000,
+        [".5"] = 5000,
     }
     for text, copper in pairs(cases) do
         eq(ns.Watch.ParseMoney(text), copper, text)
@@ -3020,27 +3382,38 @@ end)
 -- that its prices changed, a number of times in a row.
 local function fakeAuctionator(prices, ages)
     local listeners = {}
-    local addon = { API = { v1 = {
-        GetAuctionPriceByItemID = function(_, itemID) return prices[itemID] end,
-        GetAuctionAgeByItemID = function(_, itemID) return ages[itemID] end,
-        RegisterForDBUpdate = function(caller, callback)
-            eq(caller, "TradingEssentials")
-            table.insert(listeners, callback)
-        end,
-    } } }
-    return addon, function(times)
-        for _ = 1, times or 1 do
-            for _, callback in ipairs(listeners) do
-                callback()
+    local addon = {
+        API = {
+            v1 = {
+                GetAuctionPriceByItemID = function(_, itemID)
+                    return prices[itemID]
+                end,
+                GetAuctionAgeByItemID = function(_, itemID)
+                    return ages[itemID]
+                end,
+                RegisterForDBUpdate = function(caller, callback)
+                    eq(caller, "TradingEssentials")
+                    table.insert(listeners, callback)
+                end,
+            },
+        },
+    }
+    return addon,
+        function(times)
+            for _ = 1, times or 1 do
+                for _, callback in ipairs(listeners) do
+                    callback()
+                end
             end
+            Mock.RunTimers()
         end
-        Mock.RunTimers()
-    end
 end
 
 test("the price on sale now comes from today's scan, or else from what Auctionator saw today", function()
-    local auctionator = fakeAuctionator({ [1001] = 90, [1002] = 80, [1003] = 70, [1004] = 60 },
-        { [1001] = 0, [1002] = 1, [1003] = 0 })
+    local auctionator = fakeAuctionator(
+        { [1001] = 90, [1002] = 80, [1003] = 70, [1004] = 60 },
+        { [1001] = 0, [1002] = 1, [1003] = 0 }
+    )
     local ns, world = Mock.Boot({ auctionator = auctionator })
     local function offer(itemID)
         local found = ns.Market.GetOffer(itemID)
@@ -3108,11 +3481,29 @@ test("an Auctionator that fails or lacks the newer functions changes nothing", f
     local function boom()
         error("boom")
     end
-    local ns = Mock.Boot({ auctionator = { API = { v1 = {
-        GetAuctionPriceByItemID = boom, GetAuctionAgeByItemID = boom, RegisterForDBUpdate = boom,
-    } } } })
+    local ns = Mock.Boot({
+        auctionator = {
+            API = {
+                v1 = {
+                    GetAuctionPriceByItemID = boom,
+                    GetAuctionAgeByItemID = boom,
+                    RegisterForDBUpdate = boom,
+                },
+            },
+        },
+    })
     eq(ns.Market.GetOffer(1001), nil)
-    local older = Mock.Boot({ auctionator = { API = { v1 = { GetAuctionPriceByItemID = function() return 5 end } } } })
+    local older = Mock.Boot({
+        auctionator = {
+            API = {
+                v1 = {
+                    GetAuctionPriceByItemID = function()
+                        return 5
+                    end,
+                },
+            },
+        },
+    })
     eq(older.Market.GetOffer(1001), nil, "without its age, nothing says it is on sale")
 end)
 
@@ -3124,24 +3515,43 @@ end
 
 test("the export gives the history as CSV, oldest first, with amounts in copper", function()
     local ns, world = Mock.Boot()
-    ns.Ledger.Add({ kind = "sold", t = world.now - 3600, itemID = 1001, name = "Herb, fine", qty = 4,
-        gross = 1000, cut = 50, deposit = 10, other = "Bob" })
-    ns.Ledger.Add({ kind = "post", t = world.now - 7200, itemID = 1002, name = 'Ore "raw"', qty = 2,
-        unit = 333, deposit = 20 })
+    ns.Ledger.Add({
+        kind = "sold",
+        t = world.now - 3600,
+        itemID = 1001,
+        name = "Herb, fine",
+        qty = 4,
+        gross = 1000,
+        cut = 50,
+        deposit = 10,
+        other = "Bob",
+    })
+    ns.Ledger.Add({
+        kind = "post",
+        t = world.now - 7200,
+        itemID = 1002,
+        name = 'Ore "raw"',
+        qty = 2,
+        unit = 333,
+        deposit = 20,
+    })
     SlashCmdList.TRADINGESSENTIALS("export")
     eq(TradingEssentialsExportFrame:IsShown(), true)
     local box = exportBox()
-    eq(box:GetText(), table.concat({
-        "date,type,item,item_id,quantity,unit_price,amount,character,other",
-        '2026-11-05 10:00,post,"Ore ""raw""",1002,2,333,-20,Primo-Hyjal,',
-        '2026-11-05 11:00,sold,"Herb, fine",1001,4,250,960,Primo-Hyjal,Bob',
-    }, "\n"))
+    eq(
+        box:GetText(),
+        table.concat({
+            "date,type,item,item_id,quantity,unit_price,amount,character,other",
+            '2026-11-05 10:00,post,"Ore ""raw""",1002,2,333,-20,Primo-Hyjal,',
+            '2026-11-05 11:00,sold,"Herb, fine",1001,4,250,960,Primo-Hyjal,Bob',
+        }, "\n")
+    )
     eq(box.highlighted, true, "selected, ready to copy")
     eq(box.focused, true)
 end)
 
 test("the export box cannot be edited, closes on Escape, and is fresh when reopened", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     SlashCmdList.TRADINGESSENTIALS("export")
     local box = exportBox()
     local csv = box:GetText()
@@ -3160,10 +3570,12 @@ end)
 
 test("the export leaves the amounts of a purchase with an unknown price empty", function()
     local _, world = Mock.Boot()
-    world.mails = { {
-        subject = "Auction won: Herb (20)",
-        items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
-    } }
+    world.mails = {
+        {
+            subject = "Auction won: Herb (20)",
+            items = { { name = "Herb", id = 1001, count = 20, link = "|Hitem:1001|h[Herb]|h" } },
+        },
+    }
     Mock.Fire("MAIL_SHOW")
     AutoLootMailItem(1)
     SlashCmdList.TRADINGESSENTIALS("export")
@@ -3181,8 +3593,11 @@ layoutTest("the export hint fits on one line beside the portrait", function()
         end
     end
     local rect = Mock.Rect(hint)
-    eq(hint:GetStringWidth() <= rect.right - rect.left, true,
-        ("%.0f wide for %.0f: %s"):format(hint:GetStringWidth(), rect.right - rect.left, hint:GetText()))
+    eq(
+        hint:GetStringWidth() <= rect.right - rect.left,
+        true,
+        ("%.0f wide for %.0f: %s"):format(hint:GetStringWidth(), rect.right - rect.left, hint:GetText())
+    )
 end)
 
 -- Unknown purchase prices ----------------------------------------------------------
@@ -3260,8 +3675,11 @@ layoutTest("layout: the count of unpriced purchases stays clear of its tile's la
         local label, note = texts.GameFontNormalSmall, texts.GameFontDisableSmall
         if label and note and tostring(note.object.text):find("1000", 1, true) then
             checked = checked + 1
-            eq(overlap(label.rect, note.rect), false,
-                "overlap: " .. describe(label.object, label.rect) .. " and " .. describe(note.object, note.rect))
+            eq(
+                overlap(label.rect, note.rect),
+                false,
+                "overlap: " .. describe(label.object, label.rect) .. " and " .. describe(note.object, note.rect)
+            )
         end
     end
     eq(checked, 1, "the purchases tile")
@@ -3355,8 +3773,11 @@ test("the settings page ends with the order of the tabs, tooltip blocks and Stat
 
     lists["Stats tiles"][3].Up.scripts.OnClick(lists["Stats tiles"][3].Up)
     Mock.SettingsPage().frame:OnDefault() -- The options panel resetting everything.
-    eq(orderText(ns, "tiles"), "net,profit,sales,spent,fees,sellThrough,stockValue,goldChange",
-        "the options panel's reset")
+    eq(
+        orderText(ns, "tiles"),
+        "net,profit,sales,spent,fees,sellThrough,stockValue,goldChange",
+        "the options panel's reset"
+    )
 end)
 
 test("the window's tabs follow the order, and the first one opens first", function()
@@ -3421,17 +3842,23 @@ test("item tooltips have no title, and their blocks follow the order", function(
 end)
 
 layoutTest("layout: the order section fits its labels and its row", function()
-    local ns = Mock.Boot({ locale = layoutLocale })
+    Mock.Boot({ locale = layoutLocale })
     local page = settingsContent()
     local bounds = Mock.Rect(page)
     for _, object in ipairs(Mock.Objects()) do
         if object.kind == "text" and Mock.IsWithin(object, page) and object.text ~= "" then
             local rect = Mock.Rect(object)
-            eq(rect.left >= bounds.left and rect.right <= bounds.right + 0.01 and rect.bottom >= bounds.bottom,
-                true, "outside the page: " .. describe(object, rect))
+            eq(
+                rect.left >= bounds.left and rect.right <= bounds.right + 0.01 and rect.bottom >= bounds.bottom,
+                true,
+                "outside the page: " .. describe(object, rect)
+            )
             if rawget(rawget(object, "parent"), "Up") then
-                eq(object:GetStringWidth() <= rect.right - rect.left + 0.01, true,
-                    ("label cut: %q"):format(object.text))
+                eq(
+                    object:GetStringWidth() <= rect.right - rect.left + 0.01,
+                    true,
+                    ("label cut: %q"):format(object.text)
+                )
             end
         end
     end
@@ -3702,12 +4129,12 @@ test("the auction house tab shows the scan, the undercut auctions and the watche
 
     world.now = world.now + 15 * 60
     panel.scripts.OnUpdate(panel, 1)
-    lastScan, state, button = auctionHouseStatus(panel)
+    state, button = select(2, auctionHouseStatus(panel))
     eq(state, "Ready to scan", "the wait counts down while the panel shows")
     eq(button.enabled, true)
     button.scripts.OnClick(button)
     eq(world.replicateRequests, 2)
-    lastScan, state, button = auctionHouseStatus(panel)
+    state, button = select(2, auctionHouseStatus(panel))
     eq(state, "Scanning the auction house...")
     eq(button.enabled, false)
 
@@ -3724,7 +4151,7 @@ test("the auction house tab's item tooltips do not get the lines twice", functio
     Mock.RunTimers()
     eq(has(hoverItem(1001), "Stock=10"), true, "elsewhere, the item gets the lines")
     setAuctions(ns, nil, { liveAuction(world, 1, 1001, 100) })
-    local ah = Mock.LoadAuctionHouseUI()
+    Mock.LoadAuctionHouseUI()
     scanAuctionHouse()
     answerScan({ auction(1001, 1, 90) })
     click(TradingEssentialsAuctionHouseTab)
@@ -3747,7 +4174,11 @@ layoutTest("layout: the auction house tab fits its texts", function()
     for _, object in ipairs(Mock.Objects()) do
         if object.kind == "text" and rawget(object, "parent") == panel then
             local rect = Mock.Rect(object)
-            eq(rect.left >= bounds.left and rect.right <= bounds.right, true, "outside the panel: " .. describe(object, rect))
+            eq(
+                rect.left >= bounds.left and rect.right <= bounds.right,
+                true,
+                "outside the panel: " .. describe(object, rect)
+            )
             eq(object:GetStringWidth() <= rect.right - rect.left + 0.01, true, ("cut: %q"):format(object.text))
         end
     end
@@ -3758,8 +4189,11 @@ layoutTest("layout: the auction house tab fits its texts", function()
         for _, column in ipairs(tbl.columns) do
             local header, title = Mock.Rect(column.header), Mock.Rect(column.header.Text)
             eq(header.right <= list.right - 2, true, ("column %s runs into the scroll bar"):format(column.key))
-            eq(title.left >= header.left - 0.01 and title.right <= header.right + 0.01, true,
-                ("title too wide for column %s: %q"):format(column.key, column.header.Text:GetText()))
+            eq(
+                title.left >= header.left - 0.01 and title.right <= header.right + 0.01,
+                true,
+                ("title too wide for column %s: %q"):format(column.key, column.header.Text:GetText())
+            )
         end
     end
     local _, _, button = auctionHouseStatus(panel)
@@ -3816,8 +4250,14 @@ local function valueBeside(labelText)
     end
     local top = Mock.Rect(label).top
     for _, object in ipairs(Mock.Objects()) do
-        if object.kind == "text" and object ~= label and rawget(object, "parent") == rawget(label, "parent")
-            and object.font == "GameFontHighlight" and Mock.Rect(object) and math.abs(Mock.Rect(object).top - top) < 0.01 then
+        if
+            object.kind == "text"
+            and object ~= label
+            and rawget(object, "parent") == rawget(label, "parent")
+            and object.font == "GameFontHighlight"
+            and Mock.Rect(object)
+            and math.abs(Mock.Rect(object).top - top) < 0.01
+        then
             return object.text
         end
     end
@@ -3827,8 +4267,12 @@ end
 local function answerCommodity(world, itemID, rows)
     local results = {}
     for index, row in ipairs(rows) do
-        results[index] = { unitPrice = row[1], quantity = row[2], containsOwnerItem = row[3] or false,
-            owners = { row[3] and "player" or "Someone" } }
+        results[index] = {
+            unitPrice = row[1],
+            quantity = row[2],
+            containsOwnerItem = row[3] or false,
+            owners = { row[3] and "player" or "Someone" },
+        }
     end
     world.commodityResults[itemID] = results
     Mock.Fire("COMMODITY_SEARCH_RESULTS_UPDATED", itemID)
@@ -3839,8 +4283,11 @@ local function answerItem(world, itemKey, buyouts, own)
     local results = {}
     for index, buyout in ipairs(buyouts) do
         results[index] = {
-            buyoutAmount = buyout or nil, itemKey = itemKey, containsOwnerItem = own or false,
-            auctionID = 900 + index, quantity = 1,
+            buyoutAmount = buyout or nil,
+            itemKey = itemKey,
+            containsOwnerItem = own or false,
+            auctionID = 900 + index,
+            quantity = 1,
         }
     end
     world.itemResults[itemKey.itemID] = results
@@ -3853,7 +4300,8 @@ local function press(name)
     button.scripts.OnClick(button)
 end
 
-local POST, NEXT, PREVIOUS = "TradingEssentialsQuickSellPost", "TradingEssentialsQuickSellNext", "TradingEssentialsQuickSellPrevious"
+local POST, NEXT, PREVIOUS =
+    "TradingEssentialsQuickSellPost", "TradingEssentialsQuickSellNext", "TradingEssentialsQuickSellPrevious"
 
 local function herbAndOre(world)
     Mock.SetBagItem(0, 1, 1001, "Herb", 20, { commodity = true })
@@ -4258,18 +4706,33 @@ layoutTest("layout: quick selling fits its labels and buttons", function()
     for _, object in ipairs(Mock.Objects()) do
         local parent = rawget(object, "parent")
         -- The item's name is cut on purpose, like the names in every list.
-        if object.kind == "text" and parent == rawget(rawget(_G, POST), "parent") and object.font ~= "GameFontNormal"
-            and Mock.IsVisible(object) and object.text ~= "" then
+        if
+            object.kind == "text"
+            and parent == rawget(rawget(_G, POST), "parent")
+            and object.font ~= "GameFontNormal"
+            and Mock.IsVisible(object)
+            and object.text ~= ""
+        then
             local rect = Mock.Rect(object)
-            eq(rect.left >= card.left and rect.right <= card.right + 0.01, true, "outside the card: " .. describe(object, rect))
+            eq(
+                rect.left >= card.left and rect.right <= card.right + 0.01,
+                true,
+                "outside the card: " .. describe(object, rect)
+            )
             eq(object:GetStringWidth() <= rect.right - rect.left + 0.01, true, ("cut: %q"):format(object.text))
             table.insert(texts, { object = object, rect = rect })
         end
     end
     for i = 1, #texts do
         for j = i + 1, #texts do
-            eq(overlap(texts[i].rect, texts[j].rect), false,
-                "overlap: " .. describe(texts[i].object, texts[i].rect) .. " and " .. describe(texts[j].object, texts[j].rect))
+            eq(
+                overlap(texts[i].rect, texts[j].rect),
+                false,
+                "overlap: "
+                    .. describe(texts[i].object, texts[i].rect)
+                    .. " and "
+                    .. describe(texts[j].object, texts[j].rect)
+            )
         end
     end
     for _, name in ipairs({ POST, NEXT, PREVIOUS }) do
@@ -4289,7 +4752,11 @@ layoutTest("layout: quick selling fits its labels and buttons", function()
     eq(warning ~= nil, true, "a warning shows")
     press(POST)
     local rect = Mock.Rect(warning)
-    eq(warning:GetStringWidth() <= 2 * (rect.right - rect.left), true, ("too long for two lines: %q"):format(warning.text))
+    eq(
+        warning:GetStringWidth() <= 2 * (rect.right - rect.left),
+        true,
+        ("too long for two lines: %q"):format(warning.text)
+    )
 end)
 
 -- Shopping list -------------------------------------------------------------------------
@@ -4307,11 +4774,17 @@ local function trackRecipe(world, recipeID, name, outputItemID, slots, options)
             reagents[tier] = { itemID = itemID }
         end
         schematics[index] = {
-            reagents = reagents, quantityRequired = slot[2], reagentType = slot[3] or 1, variableQuantities = slot[4] or {},
+            reagents = reagents,
+            quantityRequired = slot[2],
+            reagentType = slot[3] or 1,
+            variableQuantities = slot[4] or {},
         }
     end
     world.recipes[recipeID] = {
-        name = name, icon = 1, outputItemID = outputItemID, quantityMin = options.outputQuantity or 1,
+        name = name,
+        icon = 1,
+        outputItemID = outputItemID,
+        quantityMin = options.outputQuantity or 1,
         reagentSlotSchematics = schematics,
     }
     table.insert(options.recraft and world.trackedRecrafts or world.trackedRecipes, recipeID)
@@ -4319,8 +4792,12 @@ end
 
 local function clickText(text)
     for _, object in ipairs(Mock.Objects()) do
-        if object.kind == "frame" and rawget(object, "frameType") == "Button" and rawget(object, "text") == text
-            and object.scripts.OnClick then
+        if
+            object.kind == "frame"
+            and rawget(object, "frameType") == "Button"
+            and rawget(object, "text") == text
+            and object.scripts.OnClick
+        then
             object.scripts.OnClick(object)
             return object
         end
@@ -4375,7 +4852,13 @@ local function textShowing(part)
 end
 
 local function remember(ns)
-    for itemID, name in pairs({ [1001] = "Herb", [1002] = "Ore", [1003] = "Gem", [5001] = "Flask", [6001] = "Soul dust" }) do
+    for itemID, name in pairs({
+        [1001] = "Herb",
+        [1002] = "Ore",
+        [1003] = "Gem",
+        [5001] = "Flask",
+        [6001] = "Soul dust",
+    }) do
         ns.RememberItem(itemID, name, 1, 1)
     end
 end
@@ -4393,8 +4876,11 @@ test("the list holds the components of the tracked recipes, not what they make",
     trackRecipe(world, 12, "Make cauldron", 5002, { { 5001, 3 }, { 1001, 1 } })
     local recipes, list = openShopping(ns)
     eq(#recipes.rows, 2)
-    eq(listText(list), "Flask=3/1/2,Herb=3/0/3,Ore=1/0/1",
-        "no cauldron, no bound or optional component, and the flask as a component, less the one made")
+    eq(
+        listText(list),
+        "Flask=3/1/2,Herb=3/0/3,Ore=1/0/1",
+        "no cauldron, no bound or optional component, and the flask as a component, less the one made"
+    )
 end)
 
 test("what is already held comes off the list, for this character or the whole account", function()
@@ -4407,7 +4893,8 @@ test("what is already held comes off the list, for this character or the whole a
     Mock.RunTimers()
     Mock.Fire("BANKFRAME_CLOSED")
     TradingEssentialsDB.characters["Alt-Hyjal"] = {
-        money = 0, stock = { bags = { [1001] = 5 }, bank = {}, mail = {} },
+        money = 0,
+        stock = { bags = { [1001] = 5 }, bank = {}, mail = {} },
         auctions = { { auctionID = 1, itemID = 1001, qty = 4, expiresAt = world.now + 3600 } },
     }
     local _, list = openShopping(ns)
@@ -4475,11 +4962,21 @@ end)
 test("a quality that takes another quantity is counted with it, and currencies are left out", function()
     local ns, world = Mock.Boot()
     remember(ns)
-    world.recipes[11] = { name = "Make flask", icon = 1, outputItemID = 5001, quantityMin = 1, reagentSlotSchematics = {
-        { reagents = { { itemID = 1001 } }, quantityRequired = 2, reagentType = 1,
-            variableQuantities = { { reagent = { itemID = 1001 }, quantity = 7 } } },
-        { reagents = { { currencyID = 3000 } }, quantityRequired = 5, reagentType = 1, variableQuantities = {} },
-    } }
+    world.recipes[11] = {
+        name = "Make flask",
+        icon = 1,
+        outputItemID = 5001,
+        quantityMin = 1,
+        reagentSlotSchematics = {
+            {
+                reagents = { { itemID = 1001 } },
+                quantityRequired = 2,
+                reagentType = 1,
+                variableQuantities = { { reagent = { itemID = 1001 }, quantity = 7 } },
+            },
+            { reagents = { { currencyID = 3000 } }, quantityRequired = 5, reagentType = 1, variableQuantities = {} },
+        },
+    }
     table.insert(world.trackedRecipes, 11)
     local _, list = openShopping(ns)
     eq(listText(list), "Herb=7/0/7")
@@ -4846,7 +5343,16 @@ local function seedProfit(ns, world)
     -- Herb: bought at 100 each, 6 of 10 sold six hours after listing.
     add({ kind = "bought", t = now - 86400, itemID = 1001, name = "Herb", qty = 10, gross = 1000 })
     add({ kind = "post", t = now - 10 * 3600, itemID = 1001, name = "Herb", qty = 10, deposit = 50 })
-    add({ kind = "sold", t = now - 4 * 3600, itemID = 1001, name = "Herb", qty = 6, gross = 1200, cut = 60, deposit = 30 })
+    add({
+        kind = "sold",
+        t = now - 4 * 3600,
+        itemID = 1001,
+        name = "Herb",
+        qty = 6,
+        gross = 1200,
+        cut = 60,
+        deposit = 30,
+    })
     add({ kind = "expired", t = now - 3600, itemID = 1001, name = "Herb", qty = 4 })
     -- Ore: listed, never sold.
     add({ kind = "post", t = now - 50 * 3600, itemID = 1002, name = "Ore", qty = 5, deposit = 100 })
@@ -4859,7 +5365,16 @@ local function seedProfit(ns, world)
     add({ kind = "sold", t = now - 3600, itemID = 5001, name = "Flask", qty = 1, gross = 300, cut = 15 })
     -- Soul dust: everything listed sold.
     add({ kind = "post", t = now - 3 * 3600, itemID = 6001, name = "Soul dust", qty = 4, deposit = 4 })
-    add({ kind = "sold", t = now - 2 * 3600, itemID = 6001, name = "Soul dust", qty = 4, gross = 400, cut = 20, deposit = 4 })
+    add({
+        kind = "sold",
+        t = now - 2 * 3600,
+        itemID = 6001,
+        name = "Soul dust",
+        qty = 4,
+        gross = 400,
+        cut = 20,
+        deposit = 4,
+    })
     trackRecipe(world, 11, "Make flask", 5001, { { 1001, 2 } })
 end
 
@@ -4964,21 +5479,40 @@ layoutTest("layout: the shopping list fits its labels, columns and buttons", fun
     local rootRect = Mock.Rect(root)
     local strip = {}
     for _, object in ipairs(Mock.Objects()) do
-        if object.kind == "text" and rawget(object, "parent") == root and Mock.IsVisible(object) and object.text ~= "" then
+        if
+            object.kind == "text"
+            and rawget(object, "parent") == root
+            and Mock.IsVisible(object)
+            and object.text ~= ""
+        then
             local rect = Mock.Rect(object)
-            eq(rect.left >= rootRect.left and rect.right <= rootRect.right + 0.01, true, "outside: " .. describe(object, rect))
+            eq(
+                rect.left >= rootRect.left and rect.right <= rootRect.right + 0.01,
+                true,
+                "outside: " .. describe(object, rect)
+            )
             table.insert(strip, { object = object, rect = rect })
         end
     end
     for i = 1, #strip do
         for j = i + 1, #strip do
-            eq(overlap(strip[i].rect, strip[j].rect), false,
-                "overlap: " .. describe(strip[i].object, strip[i].rect) .. " and " .. describe(strip[j].object, strip[j].rect))
+            eq(
+                overlap(strip[i].rect, strip[j].rect),
+                false,
+                "overlap: "
+                    .. describe(strip[i].object, strip[i].rect)
+                    .. " and "
+                    .. describe(strip[j].object, strip[j].rect)
+            )
         end
     end
     for _, item in ipairs(strip) do
         if item.object.font == "GameFontNormalSmall" then
-            eq(item.object:GetStringWidth() <= item.rect.right - item.rect.left + 0.01, true, ("label cut: %q"):format(item.object.text))
+            eq(
+                item.object:GetStringWidth() <= item.rect.right - item.rect.left + 0.01,
+                true,
+                ("label cut: %q"):format(item.object.text)
+            )
         end
     end
 
@@ -4987,14 +5521,21 @@ layoutTest("layout: the shopping list fits its labels, columns and buttons", fun
         for _, column in ipairs(tbl.columns) do
             local header, title = Mock.Rect(column.header), Mock.Rect(column.header.Text)
             eq(header.right <= box.right - 2, true, ("column %s runs into the scroll bar"):format(column.key))
-            eq(title.left >= header.left - 0.01 and title.right <= header.right + 0.01, true,
-                ("title too wide for column %s: %q"):format(column.key, column.header.Text:GetText()))
+            eq(
+                title.left >= header.left - 0.01 and title.right <= header.right + 0.01,
+                true,
+                ("title too wide for column %s: %q"):format(column.key, column.header.Text:GetText())
+            )
         end
     end
 
     for _, object in ipairs(Mock.Objects()) do
-        if object.template == "UIPanelButtonTemplate" and Mock.IsWithin(object, rawget(root, "parent"))
-            and Mock.IsVisible(object) and object.text ~= "" then
+        if
+            object.template == "UIPanelButtonTemplate"
+            and Mock.IsWithin(object, rawget(root, "parent"))
+            and Mock.IsVisible(object)
+            and object.text ~= ""
+        then
             eq(object:GetStringWidth() <= object.width - 12, true, "button text: " .. object.text)
         end
     end
@@ -5014,9 +5555,17 @@ local function screenCenter(frame)
 end
 
 local SETTING_NAMES = {
-    "Minimap icon", "Item tooltips", "Mail summary", "Sale duration", "Proposed price",
-    "Next item after posting", "Trading Essentials tab keys", "Stock counted for purchases",
-    "Component quality", "Custom window scale", "Window scale",
+    "Minimap icon",
+    "Item tooltips",
+    "Mail summary",
+    "Sale duration",
+    "Proposed price",
+    "Next item after posting",
+    "Trading Essentials tab keys",
+    "Stock counted for purchases",
+    "Component quality",
+    "Custom window scale",
+    "Window scale",
 }
 
 test("the add-on has a page of its own in the game's options, with every setting", function()
@@ -5025,10 +5574,10 @@ test("the add-on has a page of its own in the game's options, with every setting
     eq(page ~= nil, true, "registered among the add-ons")
     eq(page.name, "Trading Essentials")
     eq(page.frame.OnRefresh ~= nil and page.frame.OnDefault ~= nil, true, "the panel can refresh and reset it")
-    local kinds, previousTop = {}, math.huge
+    local controlKinds, previousTop = {}, math.huge
     for _, name in ipairs(SETTING_NAMES) do
         local control = Mock.SettingsControl(name)
-        table.insert(kinds, control.kind)
+        table.insert(controlKinds, control.kind)
         local top = Mock.Rect(control.row).top
         eq(top < previousTop, true, "in order: " .. name)
         previousTop = top
@@ -5037,23 +5586,31 @@ test("the add-on has a page of its own in the game's options, with every setting
         eq(#GameTooltip.lines > 0, true, "and explains it: " .. name)
         GameTooltip.lines = {}
     end
-    eq(table.concat(kinds, ","), "checkbox,checkbox,checkbox,dropdown,dropdown,checkbox,checkbox,"
-        .. "dropdown,dropdown,checkbox,slider")
+    eq(
+        table.concat(controlKinds, ","),
+        "checkbox,checkbox,checkbox,dropdown,dropdown,checkbox,checkbox," .. "dropdown,dropdown,checkbox,slider"
+    )
 
     local _, slider = scaleControls()
     eq(slider.widget.minValue, 50)
     eq(slider.widget.maxValue, 120)
     eq(slider.widget.steps, 14, "steps of 5%")
     eq(slider.widget.formatters[MinimalSliderWithSteppersMixin.Label.Right](85), "85%")
-    eq(Mock.Rect(slider.label).left > Mock.Rect(Mock.SettingsControl("Custom window scale").label).left, true,
-        "indented under the checkbox it depends on")
+    eq(
+        Mock.Rect(slider.label).left > Mock.Rect(Mock.SettingsControl("Custom window scale").label).left,
+        true,
+        "indented under the checkbox it depends on"
+    )
 end)
 
 test("the settings page uses none of the game's settings objects, which would taint its actions", function()
     Mock.Boot()
     for key in pairs(Settings) do
-        eq(key == "RegisterCanvasLayoutCategory" or key == "RegisterAddOnCategory" or key == "OpenToCategory",
-            true, "only the canvas page: " .. key)
+        eq(
+            key == "RegisterCanvasLayoutCategory" or key == "RegisterAddOnCategory" or key == "OpenToCategory",
+            true,
+            "only the canvas page: " .. key
+        )
     end
 end)
 
@@ -5235,7 +5792,7 @@ layoutTest("layout: the settings fit the page, their labels on two lines at most
 end)
 
 test("the slash command opens tabs and explains itself otherwise", function()
-    local ns, world = Mock.Boot()
+    local _, world = Mock.Boot()
     SlashCmdList.TRADINGESSENTIALS("")
     eq(TradingEssentialsMainFrame:IsShown(), true)
     SlashCmdList.TRADINGESSENTIALS("stats")
@@ -5332,243 +5889,276 @@ test("the add-on list has a description and a category in every language", funct
     for line in io.lines("TradingEssentials.toc") do
         lines[line:match("^## ([^:]+):") or ""] = true
     end
-    
--- Crafts -------------------------------------------------------------------------
 
--- A recipe of the game: { itemID or { tiers }, quantity } per component slot.
-local function gameRecipe(world, recipeID, name, outputItemID, slots, options)
-    options = options or {}
-    local schematics = {}
-    for index, slot in ipairs(slots) do
-        local reagents = {}
-        for tier, itemID in ipairs(type(slot[1]) == "table" and slot[1] or { slot[1] }) do
-            reagents[tier] = { itemID = itemID }
+    -- Crafts -------------------------------------------------------------------------
+
+    -- A recipe of the game: { itemID or { tiers }, quantity } per component slot.
+    local function gameRecipe(world, recipeID, name, outputItemID, slots, options)
+        options = options or {}
+        local schematics = {}
+        for index, slot in ipairs(slots) do
+            local reagents = {}
+            for tier, itemID in ipairs(type(slot[1]) == "table" and slot[1] or { slot[1] }) do
+                reagents[tier] = { itemID = itemID }
+            end
+            schematics[index] = { reagents = reagents, quantityRequired = slot[2], reagentType = slot[3] or 1 }
         end
-        schematics[index] = { reagents = reagents, quantityRequired = slot[2], reagentType = slot[3] or 1 }
+        world.recipes[recipeID] = {
+            name = name,
+            icon = 1,
+            outputItemID = outputItemID,
+            quantityMin = options.outputQuantity or 1,
+            reagentSlotSchematics = schematics,
+            learned = options.learned,
+            salvage = options.salvage,
+        }
     end
-    world.recipes[recipeID] = {
-        name = name, icon = 1, outputItemID = outputItemID, quantityMin = options.outputQuantity or 1,
-        reagentSlotSchematics = schematics, learned = options.learned, salvage = options.salvage,
-    }
-end
 
--- Opens a profession window on its recipes, and lets the addon read them.
-local function openProfession(world, recipeIDs, options)
-    options = options or {}
-    world.profession = { id = options.id or 171, name = options.name or "Alchemy", recipeIDs = recipeIDs, linked = options.linked }
-    Mock.Fire("TRADE_SKILL_SHOW")
-    Mock.RunTimers()
-    world.profession = nil
-end
-
--- Herbs and ore make a flask, gems and herbs a cauldron. Auctionator gives the prices.
-local function craftsFixture(options)
-    options = options or {}
-    local auctionator = fakeAuctionator(options.prices or { [1001] = 300, [1002] = 100, [1003] = 900, [5001] = 1000, [5002] = 6000 }, {})
-    local ns, world = Mock.Boot({ auctionator = auctionator })
-    for itemID, name in pairs({ [1001] = "Herb", [1002] = "Ore", [1003] = "Gem", [5001] = "Flask", [5002] = "Cauldron" }) do
-        ns.RememberItem(itemID, name, 1, 1)
+    -- Opens a profession window on its recipes, and lets the addon read them.
+    local function openProfession(world, recipeIDs, options)
+        options = options or {}
+        world.profession =
+            { id = options.id or 171, name = options.name or "Alchemy", recipeIDs = recipeIDs, linked = options.linked }
+        Mock.Fire("TRADE_SKILL_SHOW")
+        Mock.RunTimers()
+        world.profession = nil
     end
-    gameRecipe(world, 11, "Make flask", 5001, { { 1001, 2 }, { 1002, 1 } })
-    gameRecipe(world, 12, "Make cauldron", 5002, { { 1003, 5 }, { 1001, 1 } })
-    Mock.SetBagItem(0, 1, 1001, "Herb", 25)
-    Mock.SetBagItem(0, 2, 1002, "Ore", 3)
-    Mock.Fire("BAG_UPDATE_DELAYED")
-    Mock.RunTimers()
-    openProfession(world, { 11, 12 })
-    return ns, world
-end
 
-local function craftRow(rows, recipeID)
-    for _, row in ipairs(rows) do
-        if row.recipeID == recipeID then
-            return row
+    -- Herbs and ore make a flask, gems and herbs a cauldron. Auctionator gives the prices.
+    local function craftsFixture(options)
+        options = options or {}
+        local auctionator = fakeAuctionator(
+            options.prices or { [1001] = 300, [1002] = 100, [1003] = 900, [5001] = 1000, [5002] = 6000 },
+            {}
+        )
+        local ns, world = Mock.Boot({ auctionator = auctionator })
+        for itemID, name in pairs({
+            [1001] = "Herb",
+            [1002] = "Ore",
+            [1003] = "Gem",
+            [5001] = "Flask",
+            [5002] = "Cauldron",
+        }) do
+            ns.RememberItem(itemID, name, 1, 1)
         end
+        gameRecipe(world, 11, "Make flask", 5001, { { 1001, 2 }, { 1002, 1 } })
+        gameRecipe(world, 12, "Make cauldron", 5002, { { 1003, 5 }, { 1001, 1 } })
+        Mock.SetBagItem(0, 1, 1001, "Herb", 25)
+        Mock.SetBagItem(0, 2, 1002, "Ore", 3)
+        Mock.Fire("BAG_UPDATE_DELAYED")
+        Mock.RunTimers()
+        openProfession(world, { 11, 12 })
+        return ns, world
     end
-end
 
-test("opening a profession keeps the recipes learned that make an item", function()
-    local ns, world = Mock.Boot()
-    gameRecipe(world, 11, "Make flask", 5001, { { 1001, 2 } })
-    gameRecipe(world, 12, "Not learned yet", 5002, { { 1001, 1 } }, { learned = false })
-    gameRecipe(world, 13, "Salvage", 5003, { { 1001, 1 } }, { salvage = true })
-    gameRecipe(world, 14, "Only optional components", 5004, { { 1001, 1, FINISHING } })
-    eq(ns.Crafting.HasRecipes(), false, "nothing before a profession opens")
-    openProfession(world, { 11, 12, 13, 14 })
-    local profession = TradingEssentialsDB.characters[PLAYER_KEY].professions[171]
-    eq(profession.name, "Alchemy")
-    eq(profession.recipes[11].name, "Make flask")
-    eq(profession.recipes[11].slots[1].quantity, 2)
-    eq(profession.recipes[12], nil, "not learned")
-    eq(profession.recipes[13], nil, "a salvage")
-    eq(profession.recipes[14], nil, "nothing it cannot do without")
-    eq(ns.Crafting.HasRecipes(), true)
-
-    openProfession(world, { 11 }, { id = 333, linked = true })
-    eq(TradingEssentialsDB.characters[PLAYER_KEY].professions[333], nil, "someone else's linked profession")
-end)
-
-test("a craft counts what the stock allows, at auction house prices, after the cut", function()
-    local ns = craftsFixture()
-    local rows = ns.Crafting.GetRows()
-    local flask = craftRow(rows, 11)
-    eq(flask.possible, 3, "the ore runs out first")
-    eq(flask.cost, 2 * 300 + 100, "held components still cost what they would sell for")
-    eq(flask.sale, 1000 * 0.95)
-    eq(flask.gain, 950 - 700)
-    near(flask.margin, 250 / 700, 0.0001)
-    eq(flask.totalGain, 3 * 250)
-    eq(ns.Crafting.MatchesFilter(flask, "ready"), true)
-
-    local cauldron = craftRow(rows, 12)
-    eq(cauldron.possible, 0)
-    eq(cauldron.holdsSome, true, "the herbs are there")
-    eq(#cauldron.missing, 1)
-    eq(cauldron.missing[1].quantity, 5, "the gems")
-    eq(cauldron.missingCost, 5 * 900)
-    eq(cauldron.totalGain, nil, "nothing to earn without crafting")
-    eq(ns.Crafting.MatchesFilter(cauldron, "short"), true)
-    eq(ns.Crafting.MatchesFilter(cauldron, "ready"), false)
-end)
-
-test("a craft uses every quality of a component, bound ones and the warband bank, not the mail", function()
-    local ns, world = craftsFixture()
-    gameRecipe(world, 15, "Make tonic", 5001, { { { 1001, 1004 }, 10 } })
-    Mock.SetBagItem(0, 3, 1004, "Herb (gold)", 4, { isBound = true })
-    Mock.SetBagItem(12, 1, 1001, "Herb", 11)
-    world.mails = { { subject = "Hi", items = { { name = "Herb", id = 1001, count = 50 } } } }
-    Mock.Fire("BANKFRAME_OPENED")
-    Mock.Fire("MAIL_SHOW")
-    Mock.RunTimers()
-    openProfession(world, { 11, 12, 15 })
-    eq(craftRow(ns.Crafting.GetRows(), 15).possible, 4, "25 + 4 + 11 herbs, ten a craft")
-end)
-
-test("a recipe several characters know goes to the one who can craft it most", function()
-    local ns = craftsFixture()
-    TradingEssentialsDB.characters["Alt-Hyjal"] = {
-        money = 0, stock = { bags = { [1001] = 100, [1002] = 50 }, bank = {}, mail = {} }, auctions = {},
-        professions = { [171] = { name = "Alchemy", readAt = 0,
-            recipes = { [11] = { name = "Make flask", outputItemID = 5001, outputQuantity = 1,
-                slots = { { tiers = { 1001 }, quantity = 2 }, { tiers = { 1002 }, quantity = 1 } } } } } },
-    }
-    local flask = craftRow(ns.Crafting.GetRows(), 11)
-    eq(flask.crafter, "Alt-Hyjal")
-    eq(flask.possible, 50)
-    eq(table.concat(flask.crafters, ","), "Alt-Hyjal,Primo-Hyjal")
-    eq(#ns.Crafting.GetRows(), 2, "once per recipe")
-    eq(craftRow(ns.Crafting.GetRows(PLAYER_KEY), 11).possible, 3, "one character's own stock")
-    eq(craftRow(ns.Crafting.GetRows("Alt-Hyjal"), 12), nil, "a recipe the alt does not know")
-end)
-
-local function openCrafts(ns)
-    local tables = captureTables(ns)
-    local segments = captureSegments(ns)
-    local values = captureTileValues(ns)
-    ns.UI.Open("crafts")
-    local box
-    for _, candidate in ipairs(Mock.FindFrames("UICheckButtonTemplate")) do
-        if Mock.IsWithin(candidate, TradingEssentialsMainFrame) and Mock.IsVisible(candidate) then
-            box = candidate
+    local function craftRow(rows, recipeID)
+        for _, row in ipairs(rows) do
+            if row.recipeID == recipeID then
+                return row
+            end
         end
     end
-    return tables[1], segments[1], values, box
-end
 
-local function craftIDs(list)
-    local ids = {}
-    for _, row in ipairs(list.rows) do
-        table.insert(ids, row.recipeID)
+    test("opening a profession keeps the recipes learned that make an item", function()
+        local ns, world = Mock.Boot()
+        gameRecipe(world, 11, "Make flask", 5001, { { 1001, 2 } })
+        gameRecipe(world, 12, "Not learned yet", 5002, { { 1001, 1 } }, { learned = false })
+        gameRecipe(world, 13, "Salvage", 5003, { { 1001, 1 } }, { salvage = true })
+        gameRecipe(world, 14, "Only optional components", 5004, { { 1001, 1, FINISHING } })
+        eq(ns.Crafting.HasRecipes(), false, "nothing before a profession opens")
+        openProfession(world, { 11, 12, 13, 14 })
+        local profession = TradingEssentialsDB.characters[PLAYER_KEY].professions[171]
+        eq(profession.name, "Alchemy")
+        eq(profession.recipes[11].name, "Make flask")
+        eq(profession.recipes[11].slots[1].quantity, 2)
+        eq(profession.recipes[12], nil, "not learned")
+        eq(profession.recipes[13], nil, "a salvage")
+        eq(profession.recipes[14], nil, "nothing it cannot do without")
+        eq(ns.Crafting.HasRecipes(), true)
+
+        openProfession(world, { 11 }, { id = 333, linked = true })
+        eq(TradingEssentialsDB.characters[PLAYER_KEY].professions[333], nil, "someone else's linked profession")
+    end)
+
+    test("a craft counts what the stock allows, at auction house prices, after the cut", function()
+        local ns = craftsFixture()
+        local rows = ns.Crafting.GetRows()
+        local flask = craftRow(rows, 11)
+        eq(flask.possible, 3, "the ore runs out first")
+        eq(flask.cost, 2 * 300 + 100, "held components still cost what they would sell for")
+        eq(flask.sale, 1000 * 0.95)
+        eq(flask.gain, 950 - 700)
+        near(flask.margin, 250 / 700, 0.0001)
+        eq(flask.totalGain, 3 * 250)
+        eq(ns.Crafting.MatchesFilter(flask, "ready"), true)
+
+        local cauldron = craftRow(rows, 12)
+        eq(cauldron.possible, 0)
+        eq(cauldron.holdsSome, true, "the herbs are there")
+        eq(#cauldron.missing, 1)
+        eq(cauldron.missing[1].quantity, 5, "the gems")
+        eq(cauldron.missingCost, 5 * 900)
+        eq(cauldron.totalGain, nil, "nothing to earn without crafting")
+        eq(ns.Crafting.MatchesFilter(cauldron, "short"), true)
+        eq(ns.Crafting.MatchesFilter(cauldron, "ready"), false)
+    end)
+
+    test("a craft uses every quality of a component, bound ones and the warband bank, not the mail", function()
+        local ns, world = craftsFixture()
+        gameRecipe(world, 15, "Make tonic", 5001, { { { 1001, 1004 }, 10 } })
+        Mock.SetBagItem(0, 3, 1004, "Herb (gold)", 4, { isBound = true })
+        Mock.SetBagItem(12, 1, 1001, "Herb", 11)
+        world.mails = { { subject = "Hi", items = { { name = "Herb", id = 1001, count = 50 } } } }
+        Mock.Fire("BANKFRAME_OPENED")
+        Mock.Fire("MAIL_SHOW")
+        Mock.RunTimers()
+        openProfession(world, { 11, 12, 15 })
+        eq(craftRow(ns.Crafting.GetRows(), 15).possible, 4, "25 + 4 + 11 herbs, ten a craft")
+    end)
+
+    test("a recipe several characters know goes to the one who can craft it most", function()
+        local ns = craftsFixture()
+        TradingEssentialsDB.characters["Alt-Hyjal"] = {
+            money = 0,
+            stock = { bags = { [1001] = 100, [1002] = 50 }, bank = {}, mail = {} },
+            auctions = {},
+            professions = {
+                [171] = {
+                    name = "Alchemy",
+                    readAt = 0,
+                    recipes = {
+                        [11] = {
+                            name = "Make flask",
+                            outputItemID = 5001,
+                            outputQuantity = 1,
+                            slots = { { tiers = { 1001 }, quantity = 2 }, { tiers = { 1002 }, quantity = 1 } },
+                        },
+                    },
+                },
+            },
+        }
+        local flask = craftRow(ns.Crafting.GetRows(), 11)
+        eq(flask.crafter, "Alt-Hyjal")
+        eq(flask.possible, 50)
+        eq(table.concat(flask.crafters, ","), "Alt-Hyjal,Primo-Hyjal")
+        eq(#ns.Crafting.GetRows(), 2, "once per recipe")
+        eq(craftRow(ns.Crafting.GetRows(PLAYER_KEY), 11).possible, 3, "one character's own stock")
+        eq(craftRow(ns.Crafting.GetRows("Alt-Hyjal"), 12), nil, "a recipe the alt does not know")
+    end)
+
+    local function openCrafts(ns)
+        local tables = captureTables(ns)
+        local segments = captureSegments(ns)
+        local values = captureTileValues(ns)
+        ns.UI.Open("crafts")
+        local box
+        for _, candidate in ipairs(Mock.FindFrames("UICheckButtonTemplate")) do
+            if Mock.IsWithin(candidate, TradingEssentialsMainFrame) and Mock.IsVisible(candidate) then
+                box = candidate
+            end
+        end
+        return tables[1], segments[1], values, box
     end
-    return table.concat(ids, ",")
-end
 
-test("the Crafts tab shows what can be crafted now, the best total gain first", function()
-    local ns, world = craftsFixture()
-    gameRecipe(world, 16, "Make tea", 5003, { { 1001, 1 } })
-    ns.RememberItem(5003, "Tea", 1, 1)
-    openProfession(world, { 11, 12, 16 })
-    local list, filter, values = openCrafts(ns)
-    eq(craftIDs(list), "11", "tea has no price, the cauldron lacks gems")
-    eq(values.recipes, "3")
-    eq(values.ready, "2", "the flask and the tea")
-    eq(values.gain, "750c", "the flask's three crafts")
+    local function craftIDs(list)
+        local ids = {}
+        for _, row in ipairs(list.rows) do
+            table.insert(ids, row.recipeID)
+        end
+        return table.concat(ids, ",")
+    end
 
-    filter("short")
-    eq(craftIDs(list), "12")
-    filter("all")
-    eq(craftIDs(list), "11,12", "the cauldron earns more per craft, but nothing until its gems are bought")
-end)
+    test("the Crafts tab shows what can be crafted now, the best total gain first", function()
+        local ns, world = craftsFixture()
+        gameRecipe(world, 16, "Make tea", 5003, { { 1001, 1 } })
+        ns.RememberItem(5003, "Tea", 1, 1)
+        openProfession(world, { 11, 12, 16 })
+        local list, filter, values = openCrafts(ns)
+        eq(craftIDs(list), "11", "tea has no price, the cauldron lacks gems")
+        eq(values.recipes, "3")
+        eq(values.ready, "2", "the flask and the tea")
+        eq(values.gain, "750c", "the flask's three crafts")
 
-test("unprofitable crafts show on request, and the choice is kept", function()
-    local ns, world = craftsFixture({ prices = { [1001] = 300, [1002] = 100, [1003] = 900, [5001] = 500, [5002] = 4000 } })
-    gameRecipe(world, 16, "Make tea", 5003, { { 1001, 1 } })
-    openProfession(world, { 11, 12, 16 })
-    local list, filter, _, box = openCrafts(ns)
-    eq(craftIDs(list), "", "the flask now loses money")
-    eq(box:GetChecked(), false)
+        filter("short")
+        eq(craftIDs(list), "12")
+        filter("all")
+        eq(craftIDs(list), "11,12", "the cauldron earns more per craft, but nothing until its gems are bought")
+    end)
 
-    box:SetChecked(true)
-    box.scripts.OnClick(box)
-    eq(TradingEssentialsDB.ui.showUnprofitable, true)
-    eq(craftIDs(list), "11,16", "the loss, then the tea without a price")
-    filter("all")
-    eq(#list.rows, 3)
-end)
+    test("unprofitable crafts show on request, and the choice is kept", function()
+        local ns, world =
+            craftsFixture({ prices = { [1001] = 300, [1002] = 100, [1003] = 900, [5001] = 500, [5002] = 4000 } })
+        gameRecipe(world, 16, "Make tea", 5003, { { 1001, 1 } })
+        openProfession(world, { 11, 12, 16 })
+        local list, filter, _, box = openCrafts(ns)
+        eq(craftIDs(list), "", "the flask now loses money")
+        eq(box:GetChecked(), false)
 
-test("the Crafts tab says how to add recipes, and follows the selected character", function()
-    local ns = Mock.Boot()
-    local list = openCrafts(ns)
-    eq(list.Empty:IsShown(), true)
-    eq(list.Empty:GetText(), "Open a profession window to add its recipes.")
-    SlashCmdList.TRADINGESSENTIALS("crafts")
-    eq(TradingEssentialsMainFrame.Tabs[TradingEssentialsMainFrame.selectedTab]:GetText(), "Crafts", "its own command")
-end)
+        box:SetChecked(true)
+        box.scripts.OnClick(box)
+        eq(TradingEssentialsDB.ui.showUnprofitable, true)
+        eq(craftIDs(list), "11,16", "the loss, then the tea without a price")
+        filter("all")
+        eq(#list.rows, 3)
+    end)
 
-test("clicking a craft opens its recipe, and Shift-click tracks it for the shopping list", function()
-    local ns, world = craftsFixture()
-    local list = openCrafts(ns)
-    local flask = craftRow(ns.Crafting.GetRows(), 11)
-    list.onClick(UIParent, flask)
-    eq(world.openedRecipe, 11)
+    test("the Crafts tab says how to add recipes, and follows the selected character", function()
+        local ns = Mock.Boot()
+        local list = openCrafts(ns)
+        eq(list.Empty:IsShown(), true)
+        eq(list.Empty:GetText(), "Open a profession window to add its recipes.")
+        SlashCmdList.TRADINGESSENTIALS("crafts")
+        eq(
+            TradingEssentialsMainFrame.Tabs[TradingEssentialsMainFrame.selectedTab]:GetText(),
+            "Crafts",
+            "its own command"
+        )
+    end)
 
-    world.openedRecipe = nil
-    world.shiftDown = true
-    list.onClick(UIParent, flask)
-    eq(world.openedRecipe, nil, "Shift-click does not open it")
-    eq(table.concat(world.trackedRecipes, ","), "11")
-    list.onClick(UIParent, flask)
-    eq(#world.trackedRecipes, 0, "a second Shift-click stops tracking it")
-end)
+    test("clicking a craft opens its recipe, and Shift-click tracks it for the shopping list", function()
+        local ns, world = craftsFixture()
+        local list = openCrafts(ns)
+        local flask = craftRow(ns.Crafting.GetRows(), 11)
+        list.onClick(UIParent, flask)
+        eq(world.openedRecipe, 11)
 
-test("a craft known only by another character cannot be opened or tracked here", function()
-    local ns, world = craftsFixture()
-    local list = openCrafts(ns)
-    local flask = craftRow(ns.Crafting.GetRows(), 11)
-    flask.crafters = { "Alt-Hyjal" }
-    list.onClick(UIParent, flask)
-    world.shiftDown = true
-    list.onClick(UIParent, flask)
-    eq(world.openedRecipe, nil)
-    eq(#world.trackedRecipes, 0)
-    eq(has(world.printed[#world.printed], "This recipe is known by"), true)
-end)
+        world.openedRecipe = nil
+        world.shiftDown = true
+        list.onClick(UIParent, flask)
+        eq(world.openedRecipe, nil, "Shift-click does not open it")
+        eq(table.concat(world.trackedRecipes, ","), "11")
+        list.onClick(UIParent, flask)
+        eq(#world.trackedRecipes, 0, "a second Shift-click stops tracking it")
+    end)
 
-test("a craft's tooltip lists its components, what is missing and what it earns", function()
-    local ns = craftsFixture()
-    local list = openCrafts(ns)
-    local cauldron = craftRow(ns.Crafting.GetRows(), 12)
-    GameTooltip.lines = {}
-    list.onEnter(UIParent, cauldron)
-    local text = table.concat(GameTooltip.lines, "\n")
-    eq(has(text, "Known by="), true)
-    eq(has(text, "Gem=0 / 5"), true, "a component missing")
-    eq(has(text, "Herb=25 / 1"), true, "a component held")
-    eq(has(text, "Missing for one craft=4500c"), true)
-    eq(has(text, "Gain per craft="), true)
-end)
+    test("a craft known only by another character cannot be opened or tracked here", function()
+        local ns, world = craftsFixture()
+        local list = openCrafts(ns)
+        local flask = craftRow(ns.Crafting.GetRows(), 11)
+        flask.crafters = { "Alt-Hyjal" }
+        list.onClick(UIParent, flask)
+        world.shiftDown = true
+        list.onClick(UIParent, flask)
+        eq(world.openedRecipe, nil)
+        eq(#world.trackedRecipes, 0)
+        eq(has(world.printed[#world.printed], "This recipe is known by"), true)
+    end)
 
-for _, locale in ipairs(LOCALES) do
+    test("a craft's tooltip lists its components, what is missing and what it earns", function()
+        local ns = craftsFixture()
+        local list = openCrafts(ns)
+        local cauldron = craftRow(ns.Crafting.GetRows(), 12)
+        GameTooltip.lines = {}
+        list.onEnter(UIParent, cauldron)
+        local text = table.concat(GameTooltip.lines, "\n")
+        eq(has(text, "Known by="), true)
+        eq(has(text, "Gem=0 / 5"), true, "a component missing")
+        eq(has(text, "Herb=25 / 1"), true, "a component held")
+        eq(has(text, "Missing for one craft=4500c"), true)
+        eq(has(text, "Gain per craft="), true)
+    end)
+
+    for _, locale in ipairs(LOCALES) do
         eq(lines["Notes-" .. locale], true, "description in " .. locale)
         eq(lines["Category-" .. locale], true, "category in " .. locale)
     end
@@ -5577,8 +6167,18 @@ end)
 test("dates follow the order of the language", function()
     -- The clock of the fake client reads 5 November.
     local expected = {
-        enUS = "11/05", enGB = "05/11", deDE = "05.11.", esES = "05/11", esMX = "05/11", frFR = "05/11",
-        itIT = "05/11", koKR = "11/05", ptBR = "05/11", ruRU = "05.11", zhCN = "11/05", zhTW = "11/05",
+        enUS = "11/05",
+        enGB = "05/11",
+        deDE = "05.11.",
+        esES = "05/11",
+        esMX = "05/11",
+        frFR = "05/11",
+        itIT = "05/11",
+        koKR = "11/05",
+        ptBR = "05/11",
+        ruRU = "05.11",
+        zhCN = "11/05",
+        zhTW = "11/05",
     }
     for locale, day in pairs(expected) do
         local ns, world = Mock.Boot({ locale = locale })
@@ -5609,7 +6209,7 @@ test("exact money keeps every coin, for checking against an invoice", function()
 end)
 
 test("tooltips show exact amounts while the tables stay compact", function()
-    local ns, world = Mock.Boot()
+    local ns = Mock.Boot()
     local tables = captureTables(ns)
     ns.Ledger.Add({ kind = "sold", itemID = 1001, name = "Herb", qty = 1, gross = 1234567, cut = 61728, deposit = 0 })
     ns.UI.Open("auctions")
@@ -5641,7 +6241,7 @@ test("the sort arrow marks the sorted column, and flips with the direction", fun
 end)
 
 layoutTest("the sort arrow sits beside its title without covering it", function()
-    local ns, world = Mock.Boot({ locale = layoutLocale })
+    local ns = Mock.Boot({ locale = layoutLocale })
     local tables = captureTables(ns)
     ns.UI.Open("stock")
     for _, column in ipairs(tables[1].columns) do
@@ -5656,7 +6256,7 @@ layoutTest("the sort arrow sits beside its title without covering it", function(
 end)
 
 layoutTest("table rows line up with their headers, on every tab", function()
-    local ns, world = layoutFixture()
+    local ns = layoutFixture()
     local tables = captureTables(ns)
     for _, tab in ipairs({ "auctions", "stock", "crafts", "stats", "gold" }) do
         ns.UI.Open(tab)

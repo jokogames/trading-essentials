@@ -153,7 +153,9 @@ end
 -- Bound items never reach the auction house. Unknown until the item has loaded.
 local function IsBound(itemID)
     local bindType = select(BIND_TYPE_RETURN, C_Item.GetItemInfo(itemID))
-    return bindType ~= nil and bindType ~= Enum.ItemBind.None and bindType ~= Enum.ItemBind.OnEquip
+    return bindType ~= nil
+        and bindType ~= Enum.ItemBind.None
+        and bindType ~= Enum.ItemBind.OnEquip
         and bindType ~= Enum.ItemBind.OnUse
 end
 
@@ -414,8 +416,12 @@ function Shopping.GetCheapestAuction(itemKey)
     local cheapest = nil
     for index = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
         local result = C_AuctionHouse.GetItemSearchResultInfo(itemKey, index)
-        if result and result.buyoutAmount and not result.containsOwnerItem
-            and (not cheapest or result.buyoutAmount < cheapest.buyoutAmount) then
+        if
+            result
+            and result.buyoutAmount
+            and not result.containsOwnerItem
+            and (not cheapest or result.buyoutAmount < cheapest.buyoutAmount)
+        then
             cheapest = result
         end
     end

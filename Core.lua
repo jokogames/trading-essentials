@@ -1,9 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Global handle for inspecting data in game, e.g. /dump TradingEssentials.db.ledger[1]
-TradingEssentials = ns
-
 -- The addon's own icon, made from art/icon.png (see docs/development.md).
 ns.ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\Icon"
 
@@ -234,7 +231,11 @@ function ns.ColoredCharacterName(key)
         return name
     end
     return ("|cff%02x%02x%02x%s|r"):format(
-        math.floor(color.r * 255), math.floor(color.g * 255), math.floor(color.b * 255), name)
+        math.floor(color.r * 255),
+        math.floor(color.g * 255),
+        math.floor(color.b * 255),
+        name
+    )
 end
 
 function ns.DayKey(t)
@@ -264,7 +265,13 @@ SlashCmdList.TRADINGESSENTIALS = function(message)
     command = command:lower()
     if command == "" then
         ns.UI.Toggle()
-    elseif command == "auctions" or command == "stock" or command == "crafts" or command == "stats" or command == "gold" then
+    elseif
+        command == "auctions"
+        or command == "stock"
+        or command == "crafts"
+        or command == "stats"
+        or command == "gold"
+    then
         ns.UI.Open(command)
     elseif command == "scan" then
         ns.Market.Scan()
@@ -281,7 +288,9 @@ SlashCmdList.TRADINGESSENTIALS = function(message)
     elseif command == "tooltip" then
         ns.UI.ToggleItemTooltip()
     else
-        ns.Print(L["Usage: /tradingessentials [auctions | stock | crafts | stats | gold | scan | watch | unwatch | export | settings | minimap | tooltip]"])
+        ns.Print(
+            L["Usage: /tradingessentials [auctions | stock | crafts | stats | gold | scan | watch | unwatch | export | settings | minimap | tooltip]"]
+        )
     end
 end
 

@@ -66,8 +66,13 @@ local function UndercutRows()
         if lowest then
             local auction = item.auction
             table.insert(rows, {
-                itemID = auction.itemID, link = auction.link, name = auction.name,
-                qty = auction.qty, unit = auction.unit, lowest = lowest, char = item.char,
+                itemID = auction.itemID,
+                link = auction.link,
+                name = auction.name,
+                qty = auction.qty,
+                unit = auction.unit,
+                lowest = lowest,
+                char = item.char,
             })
         end
     end
@@ -87,8 +92,9 @@ local function WatchRows()
             below = watched.below,
             above = watched.above,
             price = price,
-            reached = price ~= nil and ((watched.below and price <= watched.below)
-                or (watched.above and price >= watched.above)) or false,
+            reached = price ~= nil
+                    and ((watched.below and price <= watched.below) or (watched.above and price >= watched.above))
+                or false,
         })
     end
     return rows
@@ -149,18 +155,59 @@ local function CreateTrackingView(viewHeight)
     undercutTitle:SetPoint("TOPLEFT", view, "TOPLEFT")
     undercutTable = UI.CreateTable(view, {
         columns = {
-            { key = "name", title = L["Item"], width = 262, item = true, ascendingFirst = true,
-                sort = function(row) return row.name and row.name:lower() end },
-            { key = "qty", title = L["Qty"], width = 50, align = "RIGHT",
-                text = function(row) return ns.FormatCount(row.qty) end },
-            { key = "unit", title = L["Unit price"], width = 110, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.unit) end },
-            { key = "lowest", title = L["Lowest on the AH"], width = 160, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.lowest) end,
-                color = function() return Colors.loss end },
-            { key = "char", title = L["Character"], width = 100, gapBefore = 10, ascendingFirst = true,
-                sort = function(row) return ns.CharacterName(row.char) end,
-                text = function(row) return ns.ColoredCharacterName(row.char) end },
+            {
+                key = "name",
+                title = L["Item"],
+                width = 262,
+                item = true,
+                ascendingFirst = true,
+                sort = function(row)
+                    return row.name and row.name:lower()
+                end,
+            },
+            {
+                key = "qty",
+                title = L["Qty"],
+                width = 50,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatCount(row.qty)
+                end,
+            },
+            {
+                key = "unit",
+                title = L["Unit price"],
+                width = 110,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.unit)
+                end,
+            },
+            {
+                key = "lowest",
+                title = L["Lowest on the AH"],
+                width = 160,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.lowest)
+                end,
+                color = function()
+                    return Colors.loss
+                end,
+            },
+            {
+                key = "char",
+                title = L["Character"],
+                width = 100,
+                gapBefore = 10,
+                ascendingFirst = true,
+                sort = function(row)
+                    return ns.CharacterName(row.char)
+                end,
+                text = function(row)
+                    return ns.ColoredCharacterName(row.char)
+                end,
+            },
         },
         sort = { key = "name", ascending = true },
         onEnter = ShowUndercutTooltip,
@@ -174,15 +221,46 @@ local function CreateTrackingView(viewHeight)
     watchTitle:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -watchTop)
     watchTable = UI.CreateTable(view, {
         columns = {
-            { key = "name", title = L["Item"], width = 200, item = true, ascendingFirst = true,
-                sort = function(row) return row.name and row.name:lower() end },
-            { key = "below", title = L["Buy target"], width = 170, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.below) end },
-            { key = "above", title = L["Sell target"], width = 170, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.above) end },
-            { key = "price", title = L["Lowest on the AH"], width = 160, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.price) end,
-                color = function(row) return row.reached and Colors.gain or nil end },
+            {
+                key = "name",
+                title = L["Item"],
+                width = 200,
+                item = true,
+                ascendingFirst = true,
+                sort = function(row)
+                    return row.name and row.name:lower()
+                end,
+            },
+            {
+                key = "below",
+                title = L["Buy target"],
+                width = 170,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.below)
+                end,
+            },
+            {
+                key = "above",
+                title = L["Sell target"],
+                width = 170,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.above)
+                end,
+            },
+            {
+                key = "price",
+                title = L["Lowest on the AH"],
+                width = 160,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.price)
+                end,
+                color = function(row)
+                    return row.reached and Colors.gain or nil
+                end,
+            },
         },
         sort = { key = "name", ascending = true },
         onEnter = ShowWatchTooltip,
@@ -269,7 +347,8 @@ local function AddOwnTab()
     root:SetSize(10, 10)
     root:SetPoint("TOPLEFT", gameTabs[#gameTabs], "TOPRIGHT")
 
-    local tab = CreateFrame("Button", "TradingEssentialsAuctionHouseTab", root, "AuctionHouseFrameDisplayModeTabTemplate")
+    local tab =
+        CreateFrame("Button", "TradingEssentialsAuctionHouseTab", root, "AuctionHouseFrameDisplayModeTabTemplate")
     tab:SetText(TAB_TITLE)
     tab:SetPoint("TOPLEFT", root, "TOPLEFT", TAB_GAP, 0)
     PanelTemplates_DeselectTab(tab)

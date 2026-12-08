@@ -18,8 +18,12 @@ local PLACE_FILTERS = {
 }
 
 local TILES = {
-    { key = "value", label = L["Stock value"], icon = "Interface\\Icons\\INV_Box_01",
-        hint = L["Priced with Auctionator or the auction house scan, or your recent sales when neither has a price"] },
+    {
+        key = "value",
+        label = L["Stock value"],
+        icon = "Interface\\Icons\\INV_Box_01",
+        hint = L["Priced with Auctionator or the auction house scan, or your recent sales when neither has a price"],
+    },
     { key = "items", label = L["Different items"], icon = "Interface\\Icons\\INV_Misc_Bag_10" },
     { key = "units", label = L["Units"], icon = "Interface\\Icons\\INV_Crate_03" },
 }
@@ -43,7 +47,15 @@ local function QuantityKey()
 end
 
 local function CountColumn(key, title, width)
-    return { key = key, title = title, width = width, align = "RIGHT", text = function(row) return ns.FormatCount(row[key]) end }
+    return {
+        key = key,
+        title = title,
+        width = width,
+        align = "RIGHT",
+        text = function(row)
+            return ns.FormatCount(row[key])
+        end,
+    }
 end
 
 local function FormatChange(change)
@@ -122,9 +134,12 @@ local function Refresh()
     tiles.items:SetValue(ns.FormatCount(totals.items))
     tiles.units:SetValue(ns.FormatCount(totals.units))
     boundBox:SetChecked(ns.Stockpile.IsBoundShown())
-    scansLabel:SetText(L["Bank last scanned: %s    Shared stock: %s"]:format(
-        ns.FormatDate(ns.GetCharacter().stock.bankScannedAt),
-        ns.FormatDate(ns.db.warband.scannedAt)))
+    scansLabel:SetText(
+        L["Bank last scanned: %s    Shared stock: %s"]:format(
+            ns.FormatDate(ns.GetCharacter().stock.bankScannedAt),
+            ns.FormatDate(ns.db.warband.scannedAt)
+        )
+    )
 end
 
 UI.RegisterTab({
@@ -171,17 +186,43 @@ UI.RegisterTab({
 
         stockTable = UI.CreateTable(pane, {
             columns = {
-                { key = "name", title = L["Item"], width = 298, item = true, ascendingFirst = true,
-                    sort = function(row) return row.name and row.name:lower() end },
+                {
+                    key = "name",
+                    title = L["Item"],
+                    width = 298,
+                    item = true,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return row.name and row.name:lower()
+                    end,
+                },
                 CountColumn("total", L["Total"], 62),
                 CountColumn("bags", L["Bags"], 56),
                 CountColumn("bank", L["Bank"], 62),
                 CountColumn("warband", L["Shared"], 66),
                 CountColumn("mail", L["Mail"], 62),
                 CountColumn("auctions", L["AH"], 46),
-                { key = "change", title = L["7 d"], width = 52, align = "RIGHT", text = function(row) return FormatChange(row.change) end,
-                    color = function(row) return UI.ColorForAmount(row.change) end },
-                { key = "value", title = L["Value"], width = 112, align = "RIGHT", text = function(row) return ns.FormatMoney(row.value) end },
+                {
+                    key = "change",
+                    title = L["7 d"],
+                    width = 52,
+                    align = "RIGHT",
+                    text = function(row)
+                        return FormatChange(row.change)
+                    end,
+                    color = function(row)
+                        return UI.ColorForAmount(row.change)
+                    end,
+                },
+                {
+                    key = "value",
+                    title = L["Value"],
+                    width = 112,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatMoney(row.value)
+                    end,
+                },
             },
             sort = { key = "total", ascending = false },
             onEnter = ShowRowTooltip,
@@ -191,7 +232,9 @@ UI.RegisterTab({
 
         stockGrid = UI.CreateItemGrid(pane, {
             width = UI.CONTENT_WIDTH,
-            count = function(row) return row[QuantityKey()] end,
+            count = function(row)
+                return row[QuantityKey()]
+            end,
             onEnter = ShowRowTooltip,
         })
         stockGrid:SetAllPoints(stockTable)

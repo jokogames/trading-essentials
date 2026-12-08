@@ -1,4 +1,6 @@
-if GetLocale() ~= "enGB" then return end
+if GetLocale() ~= "enGB" then
+    return
+end
 
 local _, ns = ...
 

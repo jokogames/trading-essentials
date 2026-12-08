@@ -22,8 +22,7 @@ function Stats.Net(entry)
 end
 
 local function Matches(entry, options)
-    return (not options.since or entry.t >= options.since)
-        and (not options.char or entry.char == options.char)
+    return (not options.since or entry.t >= options.since) and (not options.char or entry.char == options.char)
 end
 
 local function ItemBucket(items, entry)
@@ -34,8 +33,14 @@ local function ItemBucket(items, entry)
     local bucket = items[key]
     if not bucket then
         bucket = {
-            itemID = entry.itemID, name = entry.name, soldQty = 0, gross = 0,
-            boughtQty = 0, pricedBoughtQty = 0, spent = 0, net = 0,
+            itemID = entry.itemID,
+            name = entry.name,
+            soldQty = 0,
+            gross = 0,
+            boughtQty = 0,
+            pricedBoughtQty = 0,
+            spent = 0,
+            net = 0,
         }
         items[key] = bucket
     end
@@ -47,8 +52,18 @@ end
 function Stats.Summarize(options)
     options = options or {}
     local summary = {
-        gross = 0, cut = 0, depositsPaid = 0, depositsRefunded = 0, cancelCosts = 0,
-        spent = 0, net = 0, soldQty = 0, expiredQty = 0, cancelledQty = 0, unpricedPurchases = 0, items = {},
+        gross = 0,
+        cut = 0,
+        depositsPaid = 0,
+        depositsRefunded = 0,
+        cancelCosts = 0,
+        spent = 0,
+        net = 0,
+        soldQty = 0,
+        expiredQty = 0,
+        cancelledQty = 0,
+        unpricedPurchases = 0,
+        items = {},
     }
     for _, entry in ipairs(ns.db.ledger) do
         if Matches(entry, options) then
@@ -149,7 +164,9 @@ function Stats.BuildSeries(options, maxBars)
         bars[i] = {
             from = start + firstDay * SECONDS_PER_DAY + SECONDS_PER_DAY / 2,
             to = start + math.min(firstDay + bucketDays, dayCount) * SECONDS_PER_DAY - SECONDS_PER_DAY / 2,
-            net = 0, gross = 0, spent = 0,
+            net = 0,
+            gross = 0,
+            spent = 0,
         }
     end
     for _, entry in ipairs(matching) do

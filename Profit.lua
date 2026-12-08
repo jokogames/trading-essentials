@@ -25,7 +25,11 @@ Profit.ADVICE = {
     unsold = { label = L["Unsold"], text = L["Did not sell in this period: its deposits are lost."], bad = true },
     loss = { label = L["Loss"], text = L["Sells for less than it costs, fees included."], bad = true },
     slow = { label = L["Slow"], text = L["Rarely sells: lower its price, or stop listing it."], bad = true },
-    fees = { label = L["Fees"], text = L["Lost deposits and cancellations eat a large share of what it brings."], bad = true },
+    fees = {
+        label = L["Fees"],
+        text = L["Lost deposits and cancellations eat a large share of what it brings."],
+        bad = true,
+    },
     good = { label = L["Good"], text = L["Sells well and earns money: worth restocking."] },
 }
 
@@ -103,8 +107,17 @@ end
 
 local function NewItem(entry)
     return {
-        itemID = entry.itemID, name = entry.name, soldQty = 0, proceeds = 0, expiredQty = 0, cancelledQty = 0,
-        depositsPaid = 0, depositsRefunded = 0, cancelCosts = 0, sellTime = 0, timedSales = 0,
+        itemID = entry.itemID,
+        name = entry.name,
+        soldQty = 0,
+        proceeds = 0,
+        expiredQty = 0,
+        cancelledQty = 0,
+        depositsPaid = 0,
+        depositsRefunded = 0,
+        cancelCosts = 0,
+        sellTime = 0,
+        timedSales = 0,
     }
 end
 
@@ -118,8 +131,12 @@ function Profit.Analyze(options)
     local items = {}
     for _, entry in ipairs(ns.db.ledger) do
         local key = ItemKey(entry)
-        if key and (not options.since or entry.t >= options.since)
-            and (not options.char or entry.char == options.char) and entry.kind ~= "bought" then
+        if
+            key
+            and (not options.since or entry.t >= options.since)
+            and (not options.char or entry.char == options.char)
+            and entry.kind ~= "bought"
+        then
             local item = items[key] or NewItem(entry)
             items[key] = item
             local quantity = entry.qty or 1

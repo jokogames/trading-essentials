@@ -252,8 +252,15 @@ local function ReadBatch()
         local _, _, count, _, _, _, _, _, _, buyout, _, _, _, _, _, saleStatus, itemID =
             C_AuctionHouse.GetReplicateItemInfo(index)
         -- Auctions without a buyout only take bids, and give no price.
-        if itemID and itemID ~= PET_CAGE_ITEM_ID and count and count > 0 and buyout and buyout > 0
-            and saleStatus ~= SOLD then
+        if
+            itemID
+            and itemID ~= PET_CAGE_ITEM_ID
+            and count
+            and count > 0
+            and buyout
+            and buyout > 0
+            and saleStatus ~= SOLD
+        then
             local unit = buyout / count
             local item = scan.items[itemID]
             if item then
@@ -310,7 +317,9 @@ local function ExpireUnanswered()
     if state == "waiting" and scan.sentAt and time() - scan.sentAt > ANSWER_TIMEOUT_SECONDS then
         ns.db.market.requestedAt = scan.previousRequestedAt
         state, scan = nil, nil
-        ns.Print(L["The auction house did not answer the scan, perhaps because another addon scanned it less than 15 minutes ago. You can try again."])
+        ns.Print(
+            L["The auction house did not answer the scan, perhaps because another addon scanned it less than 15 minutes ago. You can try again."]
+        )
         ns.Publish("MARKET_CHANGED")
     end
 end
@@ -331,8 +340,8 @@ function Market.Scan()
     elseif not auctionHouseOpen then
         message = L["Open the auction house to scan it."]
     elseif Market.NextScanAt() > time() then
-        message = L["The auction house can be scanned again in %s."]:format(
-            ns.FormatDuration(Market.NextScanAt() - time()))
+        message =
+            L["The auction house can be scanned again in %s."]:format(ns.FormatDuration(Market.NextScanAt() - time()))
     end
     if message then
         ns.Print(message)

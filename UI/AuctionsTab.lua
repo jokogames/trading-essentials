@@ -86,9 +86,11 @@ local function BuildRows()
         end
     else
         for _, entry in ipairs(ns.db.ledger) do
-            if (filter == "all" or entry.kind == filter)
+            if
+                (filter == "all" or entry.kind == filter)
                 and (not characterFilter or entry.char == characterFilter)
-                and UI.MatchesSearch(entry.name, search) then
+                and UI.MatchesSearch(entry.name, search)
+            then
                 rows[#rows + 1] = HistoryRow(entry)
             end
         end
@@ -124,7 +126,16 @@ local function ShowRowTooltip(owner, row)
         UI.AddMoneyLine(L["Cancellation cost"], entry.cost or 0)
     elseif row.auction then
         local character = ns.db.characters[row.char]
-        GameTooltip:AddDoubleLine(L["Last synced"], ns.FormatDate(character and character.auctionsSyncedAt), 0.8, 0.8, 0.8, 1, 1, 1)
+        GameTooltip:AddDoubleLine(
+            L["Last synced"],
+            ns.FormatDate(character and character.auctionsSyncedAt),
+            0.8,
+            0.8,
+            0.8,
+            1,
+            1,
+            1
+        )
         if row.lowest then
             UI.AddMoneyLine(L["Lowest on the AH"], row.lowest)
             UI.AddOfferSourceLine(row.itemID)
@@ -155,24 +166,79 @@ UI.RegisterTab({
 
         listTable = UI.CreateTable(pane, {
             columns = {
-                { key = "when", title = L["Date"], width = 76, text = function(row) return row.whenText end },
-                { key = "kindText", title = L["Type"], width = 138, ascendingFirst = true,
-                    text = function(row) return row.kindText end,
-                    marker = function(row) return row.kindColor end },
-                { key = "name", title = L["Item"], width = 262, item = true, ascendingFirst = true,
-                    sort = function(row) return row.name and row.name:lower() end },
-                { key = "qty", title = L["Qty"], width = 40, align = "RIGHT", text = function(row) return ns.FormatCount(row.qty) end },
-                { key = "unit", title = L["Unit price"], width = 110, align = "RIGHT", text = function(row) return ns.FormatMoney(row.unit) end },
-                { key = "amount", title = L["Amount"], width = 112, align = "RIGHT",
+                {
+                    key = "when",
+                    title = L["Date"],
+                    width = 76,
+                    text = function(row)
+                        return row.whenText
+                    end,
+                },
+                {
+                    key = "kindText",
+                    title = L["Type"],
+                    width = 138,
+                    ascendingFirst = true,
+                    text = function(row)
+                        return row.kindText
+                    end,
+                    marker = function(row)
+                        return row.kindColor
+                    end,
+                },
+                {
+                    key = "name",
+                    title = L["Item"],
+                    width = 262,
+                    item = true,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return row.name and row.name:lower()
+                    end,
+                },
+                {
+                    key = "qty",
+                    title = L["Qty"],
+                    width = 40,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatCount(row.qty)
+                    end,
+                },
+                {
+                    key = "unit",
+                    title = L["Unit price"],
+                    width = 110,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatMoney(row.unit)
+                    end,
+                },
+                {
+                    key = "amount",
+                    title = L["Amount"],
+                    width = 112,
+                    align = "RIGHT",
                     text = function(row)
                         return row.isListedValue and ns.FormatMoney(row.amount) or ns.FormatSignedMoney(row.amount)
                     end,
                     color = function(row)
                         return not row.isListedValue and UI.ColorForAmount(row.amount) or nil
-                    end },
-                { key = "char", title = L["Character"], width = 84, gapBefore = 10, ascendingFirst = true,
-                    sort = function(row) return ns.CharacterName(row.char) end,
-                    text = function(row) return ns.ColoredCharacterName(row.char) end },
+                    end,
+                },
+                {
+                    key = "char",
+                    title = L["Character"],
+                    width = 84,
+                    gapBefore = 10,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return ns.CharacterName(row.char)
+                    end,
+                    text = function(row)
+                        return ns.ColoredCharacterName(row.char)
+                    end,
+                },
             },
             sort = { key = "when", ascending = false },
             onEnter = ShowRowTooltip,

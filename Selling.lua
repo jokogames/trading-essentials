@@ -27,12 +27,48 @@ Selling.HOURS = { 12, 24, 48 }
 Selling.DEFAULT_HOURS = DEFAULT_HOURS
 
 Selling.PRICINGS = {
-    { key = "same", label = L["Same price"], Apply = function(price) return price end },
-    { key = "silver", label = L["1 silver less"], Apply = function(price) return price - COPPER_PER_SILVER end },
-    { key = "gold", label = L["1 gold less"], Apply = function(price) return price - COPPER_PER_GOLD end },
-    { key = "percent1", label = L["1% less"], Apply = function(price) return price * 0.99 end },
-    { key = "percent5", label = L["5% less"], Apply = function(price) return price * 0.95 end },
-    { key = "percent10", label = L["10% less"], Apply = function(price) return price * 0.9 end },
+    {
+        key = "same",
+        label = L["Same price"],
+        Apply = function(price)
+            return price
+        end,
+    },
+    {
+        key = "silver",
+        label = L["1 silver less"],
+        Apply = function(price)
+            return price - COPPER_PER_SILVER
+        end,
+    },
+    {
+        key = "gold",
+        label = L["1 gold less"],
+        Apply = function(price)
+            return price - COPPER_PER_GOLD
+        end,
+    },
+    {
+        key = "percent1",
+        label = L["1% less"],
+        Apply = function(price)
+            return price * 0.99
+        end,
+    },
+    {
+        key = "percent5",
+        label = L["5% less"],
+        Apply = function(price)
+            return price * 0.95
+        end,
+    },
+    {
+        key = "percent10",
+        label = L["10% less"],
+        Apply = function(price)
+            return price * 0.9
+        end,
+    },
 }
 
 -- Settings ---------------------------------------------------------------------------
@@ -117,7 +153,10 @@ local function ListingKey(itemKey, isCommodity)
         return tostring(itemKey.itemID)
     end
     return table.concat({
-        itemKey.itemID, itemKey.itemLevel or 0, itemKey.itemSuffix or 0, itemKey.battlePetSpeciesID or 0,
+        itemKey.itemID,
+        itemKey.itemLevel or 0,
+        itemKey.itemSuffix or 0,
+        itemKey.battlePetSpeciesID or 0,
     }, ":")
 end
 
@@ -162,9 +201,17 @@ function Selling.GetBagItems()
                         name = ("%s (%d)"):format(name, itemKey.itemLevel)
                     end
                     item = {
-                        key = key, itemID = info.itemID, itemKey = itemKey, location = location,
-                        count = info.stackCount, qty = info.stackCount, link = info.hyperlink, name = name,
-                        icon = info.iconFileID, quality = info.quality, isCommodity = isCommodity,
+                        key = key,
+                        itemID = info.itemID,
+                        itemKey = itemKey,
+                        location = location,
+                        count = info.stackCount,
+                        qty = info.stackCount,
+                        link = info.hyperlink,
+                        name = name,
+                        icon = info.iconFileID,
+                        quality = info.quality,
+                        isCommodity = isCommodity,
                     }
                     byKey[key] = item
                     table.insert(items, item)
@@ -232,7 +279,9 @@ ns.OnEvent("COMMODITY_SEARCH_RESULTS_UPDATED", function(itemID)
 end)
 
 local function SameLevel(a, b)
-    return a.itemID == b.itemID and (a.itemLevel or 0) == (b.itemLevel or 0) and (a.itemSuffix or 0) == (b.itemSuffix or 0)
+    return a.itemID == b.itemID
+        and (a.itemLevel or 0) == (b.itemLevel or 0)
+        and (a.itemSuffix or 0) == (b.itemSuffix or 0)
 end
 
 ns.OnEvent("ITEM_SEARCH_RESULTS_UPDATED", function(itemKey)
@@ -303,8 +352,12 @@ function Selling.CanPost(item, quantity, unitPrice, hours)
     return not multisell
         and C_AuctionHouse.IsThrottledMessageSystemReady()
         and C_Item.DoesItemExist(item.location)
-        and quantity ~= nil and quantity > 0 and quantity <= Selling.GetPostLimit(item)
-        and unitPrice ~= nil and unitPrice >= COPPER_PER_SILVER and unitPrice % COPPER_PER_SILVER == 0
+        and quantity ~= nil
+        and quantity > 0
+        and quantity <= Selling.GetPostLimit(item)
+        and unitPrice ~= nil
+        and unitPrice >= COPPER_PER_SILVER
+        and unitPrice % COPPER_PER_SILVER == 0
         and GetMoney() >= Selling.GetDeposit(item, quantity, hours)
 end
 

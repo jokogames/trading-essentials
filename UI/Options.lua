@@ -93,53 +93,112 @@ local function DefineControls()
         return choices
     end
     local ownScale = {
-        kind = "checkbox", name = L["Custom window scale"], default = false,
+        kind = "checkbox",
+        name = L["Custom window scale"],
+        default = false,
         tooltip = L["Replaces the game's UI scale for the window: it keeps its size when the game's scale changes."],
         -- A scale of its own starts from the game's, so that turning it on changes nothing yet.
-        get = function() return UI.GetWindowScale() ~= nil end,
-        set = function(value) UI.SetWindowScale(value and GameScalePercent() / 100 or nil) end,
+        get = function()
+            return UI.GetWindowScale() ~= nil
+        end,
+        set = function(value)
+            UI.SetWindowScale(value and GameScalePercent() / 100 or nil)
+        end,
     }
     return {
-        { kind = "checkbox", name = L["Minimap icon"], default = true,
+        {
+            kind = "checkbox",
+            name = L["Minimap icon"],
+            default = true,
             tooltip = L["Shows Trading Essentials's icon on the edge of the minimap."],
-            get = UI.IsMinimapButtonShown, set = UI.SetMinimapButtonShown },
-        { kind = "checkbox", name = L["Item tooltips"], default = true,
+            get = UI.IsMinimapButtonShown,
+            set = UI.SetMinimapButtonShown,
+        },
+        {
+            kind = "checkbox",
+            name = L["Item tooltips"],
+            default = true,
             tooltip = L["Adds what the account holds of an item and what it sold for to the item's tooltip."],
-            get = UI.IsItemTooltipShown, set = UI.SetItemTooltipShown },
-        { kind = "checkbox", name = L["Mail summary"], default = true,
+            get = UI.IsItemTooltipShown,
+            set = UI.SetItemTooltipShown,
+        },
+        {
+            kind = "checkbox",
+            name = L["Mail summary"],
+            default = true,
             tooltip = L["When you leave the mailbox, sums up in the chat the sales, purchases and expiries collected."],
-            get = ns.Mail.IsSummaryEnabled, set = ns.Mail.SetSummaryEnabled },
-        { kind = "dropdown", name = L["Sale duration"], default = ns.Selling.DEFAULT_HOURS, choices = hourChoices,
+            get = ns.Mail.IsSummaryEnabled,
+            set = ns.Mail.SetSummaryEnabled,
+        },
+        {
+            kind = "dropdown",
+            name = L["Sale duration"],
+            default = ns.Selling.DEFAULT_HOURS,
+            choices = hourChoices,
             tooltip = L["How long auctions last when quick selling from the Trading Essentials tab of the auction house."],
-            get = ns.Selling.GetDefaultHours, set = ns.Selling.SetDefaultHours },
-        { kind = "dropdown", name = L["Proposed price"], default = ns.Selling.PRICINGS[1].key,
+            get = ns.Selling.GetDefaultHours,
+            set = ns.Selling.SetDefaultHours,
+        },
+        {
+            kind = "dropdown",
+            name = L["Proposed price"],
+            default = ns.Selling.PRICINGS[1].key,
             choices = KeyedChoices(ns.Selling.PRICINGS),
             tooltip = L["The price quick selling proposes, against the lowest one on sale."],
-            get = ns.Selling.GetPricingKey, set = ns.Selling.SetPricingKey },
-        { kind = "checkbox", name = L["Next item after posting"], default = true,
+            get = ns.Selling.GetPricingKey,
+            set = ns.Selling.SetPricingKey,
+        },
+        {
+            kind = "checkbox",
+            name = L["Next item after posting"],
+            default = true,
             tooltip = L["Moves on to the next item of the list once an item is posted."],
-            get = ns.Selling.IsAutoNextEnabled, set = ns.Selling.SetAutoNextEnabled },
-        { kind = "checkbox", name = L["Trading Essentials tab keys"], default = true,
+            get = ns.Selling.IsAutoNextEnabled,
+            set = ns.Selling.SetAutoNextEnabled,
+        },
+        {
+            kind = "checkbox",
+            name = L["Trading Essentials tab keys"],
+            default = true,
             tooltip = L["In the Trading Essentials tab of the auction house, Space posts or buys, Shift-Space goes to the next item and Backspace to the previous one."],
-            get = ns.Selling.AreShortcutsEnabled, set = ns.Selling.SetShortcutsEnabled },
-        { kind = "dropdown", name = L["Stock counted for purchases"], default = ns.Shopping.STOCK_SCOPES[1].key,
+            get = ns.Selling.AreShortcutsEnabled,
+            set = ns.Selling.SetShortcutsEnabled,
+        },
+        {
+            kind = "dropdown",
+            name = L["Stock counted for purchases"],
+            default = ns.Shopping.STOCK_SCOPES[1].key,
             choices = KeyedChoices(ns.Shopping.STOCK_SCOPES),
             tooltip = L["What is subtracted from the components to buy."],
-            get = ns.Shopping.GetStockScopeKey, set = ns.Shopping.SetStockScopeKey },
-        { kind = "dropdown", name = L["Component quality"], default = ns.Shopping.QUALITIES[1].key,
+            get = ns.Shopping.GetStockScopeKey,
+            set = ns.Shopping.SetStockScopeKey,
+        },
+        {
+            kind = "dropdown",
+            name = L["Component quality"],
+            default = ns.Shopping.QUALITIES[1].key,
             choices = KeyedChoices(ns.Shopping.QUALITIES),
             tooltip = L["Which quality of a component the shopping list buys."],
-            get = ns.Shopping.GetQualityKey, set = ns.Shopping.SetQualityKey },
+            get = ns.Shopping.GetQualityKey,
+            set = ns.Shopping.SetQualityKey,
+        },
         ownScale,
         -- While the window follows the game, the slider shows the game's scale, greyed out.
-        { kind = "slider", name = L["Window scale"], default = GameScalePercent, parent = ownScale,
+        {
+            kind = "slider",
+            name = L["Window scale"],
+            default = GameScalePercent,
+            parent = ownScale,
             tooltip = L["The window's size, in percent like the game's UI scale."],
-            get = function() return ScalePercent(UI.GetWindowScale() or UI.GetGameScale()) end,
+            get = function()
+                return ScalePercent(UI.GetWindowScale() or UI.GetGameScale())
+            end,
             set = function(value)
                 if UI.GetWindowScale() then
                     UI.SetWindowScale(ScalePercent(value / 100) / 100)
                 end
-            end },
+            end,
+        },
     }
 end
 
@@ -239,8 +298,13 @@ local function CreateSlider(row, control)
     local slider = CreateFrame("Frame", nil, row, "MinimalSliderWithSteppersTemplate")
     slider:SetPoint("LEFT", row, "CENTER", CONTROL_OFFSET, 0)
     slider:SetWidth(SLIDER_WIDTH)
-    slider:Init(control.get(), SCALE_MIN, SCALE_MAX, (SCALE_MAX - SCALE_MIN) / SCALE_STEP,
-        { [MinimalSliderWithSteppersMixin.Label.Right] = FormatPercent })
+    slider:Init(
+        control.get(),
+        SCALE_MIN,
+        SCALE_MAX,
+        (SCALE_MAX - SCALE_MIN) / SCALE_STEP,
+        { [MinimalSliderWithSteppersMixin.Label.Right] = FormatPercent }
+    )
     slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
         Change(control, ScalePercent(value / 100))
     end, row)

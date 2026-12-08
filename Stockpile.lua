@@ -121,8 +121,17 @@ local function CollectRows(characterKey, onlyItemID, includeBound)
         end
         local row = rowsByItem[itemID]
         if not row then
-            row = { itemID = itemID, total = 0, bags = 0, bank = 0, warband = 0, mail = 0, auctions = 0, characters = {},
-                bound = { total = 0, bags = 0, bank = 0, warband = 0 } }
+            row = {
+                itemID = itemID,
+                total = 0,
+                bags = 0,
+                bank = 0,
+                warband = 0,
+                mail = 0,
+                auctions = 0,
+                characters = {},
+                bound = { total = 0, bags = 0, bank = 0, warband = 0 },
+            }
             rowsByItem[itemID] = row
         end
         row.total = row.total + quantity
@@ -165,8 +174,11 @@ local function CollectRows(characterKey, onlyItemID, includeBound)
                 AddCounts(character.stock.boundBank, "bank", key, true)
             end
             for _, auction in ipairs(character.auctions) do
-                if not auction.sold and ns.Auctions.IsLive(auction, now)
-                    and (not onlyItemID or auction.itemID == onlyItemID) then
+                if
+                    not auction.sold
+                    and ns.Auctions.IsLive(auction, now)
+                    and (not onlyItemID or auction.itemID == onlyItemID)
+                then
                     Add(auction.itemID, "auctions", auction.qty, key)
                 end
             end

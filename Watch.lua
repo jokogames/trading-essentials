@@ -209,8 +209,13 @@ local function AnnounceTarget(itemID, direction, reached, price, target, wording
         return
     end
     if always or announced[key] ~= price then
-        ns.Print(L["Watched %s is at %s: %s."]:format(DisplayName(itemID), ns.FormatMoney(price),
-            wording:format(ns.FormatMoney(target))))
+        ns.Print(
+            L["Watched %s is at %s: %s."]:format(
+                DisplayName(itemID),
+                ns.FormatMoney(price),
+                wording:format(ns.FormatMoney(target))
+            )
+        )
     end
     announced[key] = price
 end
@@ -219,10 +224,24 @@ local function CheckTargets(always)
     for itemID, watched in pairs(ns.db.watch) do
         local offer = ns.Market.GetOffer(itemID)
         local price = offer and offer.price
-        AnnounceTarget(itemID, "below", price and watched.below and price <= watched.below, price, watched.below,
-            L["buy at %s or less"], always)
-        AnnounceTarget(itemID, "above", price and watched.above and price >= watched.above, price, watched.above,
-            L["sell at %s or more"], always)
+        AnnounceTarget(
+            itemID,
+            "below",
+            price and watched.below and price <= watched.below,
+            price,
+            watched.below,
+            L["buy at %s or less"],
+            always
+        )
+        AnnounceTarget(
+            itemID,
+            "above",
+            price and watched.above and price >= watched.above,
+            price,
+            watched.above,
+            L["sell at %s or more"],
+            always
+        )
     end
 end
 

@@ -15,8 +15,12 @@ local FILTERS = {
 local TILES = {
     { key = "recipes", label = L["Known recipes"], icon = "Interface\\Icons\\INV_Scroll_04" },
     { key = "ready", label = L["Craftable now"], icon = "Interface\\Icons\\Trade_BlackSmithing" },
-    { key = "gain", label = L["Possible gain"], icon = "Interface\\Icons\\INV_Misc_Coin_01",
-        hint = L["What the crafts your stock allows would earn, profitable ones only"] },
+    {
+        key = "gain",
+        label = L["Possible gain"],
+        icon = "Interface\\Icons\\INV_Misc_Coin_01",
+        hint = L["What the crafts your stock allows would earn, profitable ones only"],
+    },
 }
 
 local filter = "ready"
@@ -25,11 +29,16 @@ local craftsTable, tiles, unprofitableBox = nil, nil, nil
 
 local function MoneyColumn(key, title, signed)
     return {
-        key = key, title = title, width = 112, align = "RIGHT",
+        key = key,
+        title = title,
+        width = 112,
+        align = "RIGHT",
         text = function(row)
             return signed and ns.FormatSignedMoney(row[key]) or ns.FormatMoney(row[key])
         end,
-        color = signed and function(row) return UI.ColorForAmount(row[key]) end or nil,
+        color = signed and function(row)
+            return UI.ColorForAmount(row[key])
+        end or nil,
     }
 end
 
@@ -47,8 +56,11 @@ local function BuildRows()
                 totals.gain = totals.gain + row.totalGain
             end
         end
-        if (profitable or showUnprofitable) and ns.Crafting.MatchesFilter(row, filter)
-            and UI.MatchesSearch(row.name, search) then
+        if
+            (profitable or showUnprofitable)
+            and ns.Crafting.MatchesFilter(row, filter)
+            and UI.MatchesSearch(row.name, search)
+        then
             rows[#rows + 1] = row
         end
     end
@@ -68,8 +80,16 @@ local function ShowRowTooltip(owner, row)
     for _, slot in ipairs(row.components) do
         local name = ns.GetItemDetails(slot.itemID) or L["Unknown item"]
         local color = slot.held >= slot.quantity and UI.Colors.text or UI.Colors.loss
-        GameTooltip:AddDoubleLine(name, ("%s / %s"):format(BreakUpLargeNumbers(slot.held), BreakUpLargeNumbers(slot.quantity)),
-            0.8, 0.8, 0.8, color[1], color[2], color[3])
+        GameTooltip:AddDoubleLine(
+            name,
+            ("%s / %s"):format(BreakUpLargeNumbers(slot.held), BreakUpLargeNumbers(slot.quantity)),
+            0.8,
+            0.8,
+            0.8,
+            color[1],
+            color[2],
+            color[3]
+        )
     end
     if #row.missing > 0 then
         UI.AddValueLine(GameTooltip, L["Missing for one craft"], ns.FormatMoney(row.missingCost))
@@ -121,8 +141,10 @@ end
 
 local function Refresh()
     local rows, totals = BuildRows()
-    craftsTable.Empty:SetText(ns.Crafting.HasRecipes(UI.GetCharacterFilter())
-        and L["Nothing to show yet."] or L["Open a profession window to add its recipes."])
+    craftsTable.Empty:SetText(
+        ns.Crafting.HasRecipes(UI.GetCharacterFilter()) and L["Nothing to show yet."]
+            or L["Open a profession window to add its recipes."]
+    )
     craftsTable:SetRows(rows)
     tiles.recipes:SetValue(ns.FormatCount(totals.recipes))
     tiles.ready:SetValue(ns.FormatCount(totals.ready))
@@ -166,16 +188,40 @@ UI.RegisterTab({
 
         craftsTable = UI.CreateTable(pane, {
             columns = {
-                { key = "name", title = L["Recipe"], width = 260, item = true, ascendingFirst = true,
-                    sort = function(row) return row.name and row.name:lower() end },
-                { key = "possible", title = L["Possible"], width = 70, align = "RIGHT",
-                    text = function(row) return ns.FormatCount(row.possible) end },
+                {
+                    key = "name",
+                    title = L["Recipe"],
+                    width = 260,
+                    item = true,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return row.name and row.name:lower()
+                    end,
+                },
+                {
+                    key = "possible",
+                    title = L["Possible"],
+                    width = 70,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatCount(row.possible)
+                    end,
+                },
                 MoneyColumn("cost", L["Cost"]),
                 MoneyColumn("sale", L["Sale"]),
                 MoneyColumn("gain", L["Gain"], true),
-                { key = "margin", title = L["Margin"], width = 56, align = "RIGHT",
-                    text = function(row) return ns.FormatPercent(row.margin, true) end,
-                    color = function(row) return UI.ColorForAmount(row.margin) end },
+                {
+                    key = "margin",
+                    title = L["Margin"],
+                    width = 56,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatPercent(row.margin, true)
+                    end,
+                    color = function(row)
+                        return UI.ColorForAmount(row.margin)
+                    end,
+                },
                 MoneyColumn("totalGain", L["Total gain"], true),
             },
             sort = { key = "totalGain", ascending = false },

@@ -18,10 +18,18 @@ local HOLDERS = {
 local TILES = {
     { key = "current", label = L["Current gold"], icon = "Interface\\Icons\\INV_Misc_Coin_01" },
     { key = "change", label = L["Change"], icon = "Interface\\Icons\\Achievement_GuildPerk_CashFlow" },
-    { key = "perDay", label = L["Per day"], icon = "Interface\\Icons\\INV_Misc_Coin_02",
-        hint = L["Average change per day over the period"] },
-    { key = "auctions", label = L["Auction result"], icon = "Interface\\Icons\\INV_Misc_CoinBag01",
-        hint = L["Net profit = sales - purchases - fees"] },
+    {
+        key = "perDay",
+        label = L["Per day"],
+        icon = "Interface\\Icons\\INV_Misc_Coin_02",
+        hint = L["Average change per day over the period"],
+    },
+    {
+        key = "auctions",
+        label = L["Auction result"],
+        icon = "Interface\\Icons\\INV_Misc_CoinBag01",
+        hint = L["Net profit = sales - purchases - fees"],
+    },
 }
 
 local FACTS = {
@@ -109,8 +117,10 @@ local function Refresh()
     tiles.perDay:SetValue(ns.FormatSignedMoney(analysis.perDay), UI.ColorForAmount(analysis.perDay))
     tiles.auctions:SetValue(ns.FormatSignedMoney(analysis.auctionNet), UI.ColorForAmount(analysis.auctionNet))
 
-    chart.Note:SetText(analysis.trackedSince
-        and L["Tracked since %s"]:format(ns.FormatDay(ns.DayKeyToTime(analysis.trackedSince))) or "")
+    chart.Note:SetText(
+        analysis.trackedSince and L["Tracked since %s"]:format(ns.FormatDay(ns.DayKeyToTime(analysis.trackedSince)))
+            or ""
+    )
     chart:SetPoints(ns.Gold.Downsample(analysis.points, MAX_POINTS))
 
     SetFact("best", DatedMoney(analysis.best, true), analysis.best and Colors.gain)
@@ -151,13 +161,46 @@ UI.RegisterTab({
 
         breakdownTable = UI.CreateTable(pane, {
             columns = {
-                { key = "key", title = L["Holder"], width = 190, ascendingFirst = true,
-                    sort = function(row) return row.isWarband and "" or ns.CharacterName(row.key) end,
-                    text = HolderName },
-                { key = "gold", title = L["Gold"], width = 120, align = "RIGHT", text = function(row) return ns.FormatMoney(row.gold) end },
-                { key = "share", title = L["Share"], width = 62, align = "RIGHT", text = function(row) return ns.FormatPercent(row.share) end },
-                { key = "change", title = L["Change"], width = 112, align = "RIGHT", text = function(row) return ns.FormatSignedMoney(row.change) end,
-                    color = function(row) return UI.ColorForAmount(row.change) end },
+                {
+                    key = "key",
+                    title = L["Holder"],
+                    width = 190,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return row.isWarband and "" or ns.CharacterName(row.key)
+                    end,
+                    text = HolderName,
+                },
+                {
+                    key = "gold",
+                    title = L["Gold"],
+                    width = 120,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatMoney(row.gold)
+                    end,
+                },
+                {
+                    key = "share",
+                    title = L["Share"],
+                    width = 62,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatPercent(row.share)
+                    end,
+                },
+                {
+                    key = "change",
+                    title = L["Change"],
+                    width = 112,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatSignedMoney(row.change)
+                    end,
+                    color = function(row)
+                        return UI.ColorForAmount(row.change)
+                    end,
+                },
             },
             sort = { key = "gold", ascending = false },
         })

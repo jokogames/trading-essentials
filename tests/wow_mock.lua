@@ -10,9 +10,13 @@ local Mock = {}
 local realG = _G
 local allowedGlobals = {
     -- Written by the addon.
-    TradingEssentials = true, TradingEssentialsDB = true, SLASH_TRADINGESSENTIALS1 = true,
-    TradingEssentials_OnAddonCompartmentClick = true, TradingEssentialsMainFrame = true,
-    TradingEssentialsMinimapButton = true, TradingEssentialsExportFrame = true, TradingEssentialsAuctionHouseTab = true,
+    TradingEssentialsDB = true,
+    SLASH_TRADINGESSENTIALS1 = true,
+    TradingEssentials_OnAddonCompartmentClick = true,
+    TradingEssentialsMainFrame = true,
+    TradingEssentialsMinimapButton = true,
+    TradingEssentialsExportFrame = true,
+    TradingEssentialsAuctionHouseTab = true,
     -- Optional dependency, nil when not installed.
     Auctionator = true,
     -- Comes with the addons that embed it, Auctionator among them.
@@ -23,22 +27,63 @@ local allowedGlobals = {
 
 -- Methods the addon calls whose effect does not matter here.
 local NO_OP_METHODS = {
-    "SetFrameStrata", "SetToplevel", "SetMovable", "SetClampedToScreen", "EnableMouse",
-    "RegisterForDrag", "StartMoving", "StopMovingOrSizing", "SetID", "SetTitle",
-    "SetWordWrap", "SetAutoFocus", "SetFixedFrameStrata",
-    "SetFixedFrameLevel", "RegisterForClicks", "SetHighlightTexture",
-    "LockHighlight", "UnlockHighlight", "SetThickness", "SetPortraitToAsset",
-    "SetMultiLine", "SetMaxLetters", "SetFontObject", "ClearFocus", "SetNumeric",
-    "SetMaxLines", "SetMouseMotionEnabled", "SetBlendMode",
+    "SetFrameStrata",
+    "SetToplevel",
+    "SetMovable",
+    "SetClampedToScreen",
+    "EnableMouse",
+    "RegisterForDrag",
+    "StartMoving",
+    "StopMovingOrSizing",
+    "SetID",
+    "SetTitle",
+    "SetWordWrap",
+    "SetAutoFocus",
+    "SetFixedFrameStrata",
+    "SetFixedFrameLevel",
+    "RegisterForClicks",
+    "SetHighlightTexture",
+    "LockHighlight",
+    "UnlockHighlight",
+    "SetThickness",
+    "SetPortraitToAsset",
+    "SetMultiLine",
+    "SetMaxLetters",
+    "SetFontObject",
+    "ClearFocus",
+    "SetNumeric",
+    "SetMaxLines",
+    "SetMouseMotionEnabled",
+    "SetBlendMode",
 }
 
 -- Fields that may be read before being set, or never set, on a widget.
 local OPTIONAL_FIELDS = {
-    cells = true, markers = true, Stripe = true, Icon = true, data = true, bar = true,
-    scrollChild = true, focused = true, highlighted = true,
-    Text = true, Value = true, Bar = true, Inset = true, header = true, onEnter = true,
-    displayMode = true, selected = true, onClick = true, isSelected = true,
-    OnSlotLeave = true, Empty = true, Label = true, slots = true, lines = true, Glyph = true,
+    cells = true,
+    markers = true,
+    Stripe = true,
+    Icon = true,
+    data = true,
+    bar = true,
+    scrollChild = true,
+    focused = true,
+    highlighted = true,
+    Text = true,
+    Value = true,
+    Bar = true,
+    Inset = true,
+    header = true,
+    onEnter = true,
+    displayMode = true,
+    selected = true,
+    onClick = true,
+    isSelected = true,
+    OnSlotLeave = true,
+    Empty = true,
+    Label = true,
+    slots = true,
+    lines = true,
+    Glyph = true,
 }
 
 -- Character width and line height of the fonts the addon uses. On the wide side,
@@ -104,19 +149,37 @@ function Object:Hide()
         self.scripts.OnHide(self)
     end
 end
-function Object:SetShown(shown) if shown then self:Show() else self:Hide() end end
-function Object:IsShown() return self.shown end
-function Object:SetText(text) self.text = text end
-function Object:GetText() return self.text end
-function Object:GetParent() return rawget(self, "parent") end
-function Object:GetFontString() return self.fontString end
+function Object:SetShown(shown)
+    if shown then
+        self:Show()
+    else
+        self:Hide()
+    end
+end
+function Object:IsShown()
+    return self.shown
+end
+function Object:SetText(text)
+    self.text = text
+end
+function Object:GetText()
+    return self.text
+end
+function Object:GetParent()
+    return rawget(self, "parent")
+end
+function Object:GetFontString()
+    return self.fontString
+end
 function Object:GetPoint()
     local anchor = rawget(self, "lastPoint")
     if anchor then
         return anchor.point, anchor.relativeTo, anchor.relativePoint, anchor.x, anchor.y
     end
 end
-function Object:SetChecked(checked) self.checked = checked end
+function Object:SetChecked(checked)
+    self.checked = checked
+end
 -- Like the client, the scrolled content starts at the scroll frame's top left corner.
 function Object:SetScrollChild(child)
     self.scrollChild = child
@@ -124,16 +187,30 @@ function Object:SetScrollChild(child)
         child:SetPoint("TOPLEFT", self, "TOPLEFT")
     end
 end
-function Object:SetFocus() self.focused = true end
-function Object:HasFocus() return rawget(self, "focused") == true end
-function Object:HighlightText() self.highlighted = true end
-function Object:GetChecked() return self.checked end
-function Object:SetScript(name, fn) self.scripts[name] = fn end
-function Object:GetScript(name) return self.scripts[name] end
+function Object:SetFocus()
+    self.focused = true
+end
+function Object:HasFocus()
+    return rawget(self, "focused") == true
+end
+function Object:HighlightText()
+    self.highlighted = true
+end
+function Object:GetChecked()
+    return self.checked
+end
+function Object:SetScript(name, fn)
+    self.scripts[name] = fn
+end
+function Object:GetScript(name)
+    return self.scripts[name]
+end
 function Object:HookScript(name, fn)
     local previous = self.scripts[name]
     self.scripts[name] = function(...)
-        if previous then previous(...) end
+        if previous then
+            previous(...)
+        end
         fn(...)
     end
 end
@@ -141,30 +218,57 @@ function Object:RegisterEvent(event)
     world.registered[event] = world.registered[event] or {}
     table.insert(world.registered[event], self)
 end
-function Object:SetTextColor(r, g, b) self.textColor = { r, g, b } end
-function Object:SetColorTexture(r, g, b, a) self.color = { r, g, b, a or 1 } end
+function Object:SetTextColor(r, g, b)
+    self.textColor = { r, g, b }
+end
+function Object:SetColorTexture(r, g, b, a)
+    self.color = { r, g, b, a or 1 }
+end
 -- A path is written with backslashes: one lost to a Lua escape gives a texture the
 -- client cannot find, and draws nothing.
 function Object:SetTexture(texture)
-    assert(type(texture) ~= "string" or texture:find("^Interface\\%a+\\"), "Texture path not found: " .. tostring(texture))
+    assert(
+        type(texture) ~= "string" or texture:find("^Interface\\%a+\\"),
+        "Texture path not found: " .. tostring(texture)
+    )
     self.texture = texture
 end
-function Object:SetVertexColor(r, g, b, a) self.vertexColor = { r, g, b, a or 1 } end
-function Object:SetTexCoord(left, right, top, bottom) self.texCoord = { left, right, top, bottom } end
+function Object:SetVertexColor(r, g, b, a)
+    self.vertexColor = { r, g, b, a or 1 }
+end
+function Object:SetTexCoord(left, right, top, bottom)
+    self.texCoord = { left, right, top, bottom }
+end
 function Object:SetAtlas(atlas, useAtlasSize)
     self.atlas = atlas
     if useAtlasSize then
         self.width, self.height = 11, 7
     end
 end
-function Object:SetJustifyH(justify) self.justify = justify end
-function Object:SetJustifyV(justify) self.justifyV = justify end
-function Object:SetAlpha(alpha) self.alpha = alpha end
-function Object:SetEnabled(enabled) self.enabled = enabled end
-function Object:SetFrameLevel(level) self.frameLevel = level end
-function Object:GetFrameLevel() return rawget(self, "frameLevel") or 1 end
-function Object:SetStartPoint(_, relativeTo, x, y) self.lineStart = { relativeTo = relativeTo, x = x, y = y } end
-function Object:SetEndPoint(_, relativeTo, x, y) self.lineEnd = { relativeTo = relativeTo, x = x, y = y } end
+function Object:SetJustifyH(justify)
+    self.justify = justify
+end
+function Object:SetJustifyV(justify)
+    self.justifyV = justify
+end
+function Object:SetAlpha(alpha)
+    self.alpha = alpha
+end
+function Object:SetEnabled(enabled)
+    self.enabled = enabled
+end
+function Object:SetFrameLevel(level)
+    self.frameLevel = level
+end
+function Object:GetFrameLevel()
+    return rawget(self, "frameLevel") or 1
+end
+function Object:SetStartPoint(_, relativeTo, x, y)
+    self.lineStart = { relativeTo = relativeTo, x = x, y = y }
+end
+function Object:SetEndPoint(_, relativeTo, x, y)
+    self.lineEnd = { relativeTo = relativeTo, x = x, y = y }
+end
 
 function Object:CreateFontString(_, layer, font)
     assert(font == nil or FONTS[font], "Unknown font: " .. tostring(font))
@@ -179,9 +283,15 @@ end
 
 -- Size ---------------------------------------------------------------------------
 
-function Object:SetSize(width, height) self.width, self.height = width, height end
-function Object:SetWidth(width) self.width = width end
-function Object:SetHeight(height) self.height = height end
+function Object:SetSize(width, height)
+    self.width, self.height = width, height
+end
+function Object:SetWidth(width)
+    self.width = width
+end
+function Object:SetHeight(height)
+    self.height = height
+end
 -- Like the client, a frame sized by its anchors knows its size once laid out.
 function Object:GetWidth()
     local width = rawget(self, "width")
@@ -203,7 +313,9 @@ function Object:SetScale(scale)
     assert(type(scale) == "number" and scale > 0, "Invalid scale: " .. tostring(scale))
     self.scale = scale
 end
-function Object:GetScale() return rawget(self, "scale") or 1 end
+function Object:GetScale()
+    return rawget(self, "scale") or 1
+end
 function Object:GetEffectiveScale()
     local fixed = rawget(self, "effectiveScale")
     if fixed then
@@ -277,8 +389,16 @@ end
 local function PointIn(rect, point)
     local x = (rect.left + rect.right) / 2
     local y = (rect.top + rect.bottom) / 2
-    if point:find("LEFT") then x = rect.left elseif point:find("RIGHT") then x = rect.right end
-    if point:find("TOP") then y = rect.top elseif point:find("BOTTOM") then y = rect.bottom end
+    if point:find("LEFT") then
+        x = rect.left
+    elseif point:find("RIGHT") then
+        x = rect.right
+    end
+    if point:find("TOP") then
+        y = rect.top
+    elseif point:find("BOTTOM") then
+        y = rect.bottom
+    end
     return x, y
 end
 
@@ -289,7 +409,9 @@ function Mock.Rect(object)
     end
     if object.kind == "line" then
         local start, stop = rawget(object, "lineStart"), rawget(object, "lineEnd")
-        if not (start and stop) then return nil end
+        if not (start and stop) then
+            return nil
+        end
         local origin = Mock.Rect(start.relativeTo)
         local scale = object:GetEffectiveScale()
         local x1, y1 = origin.left + start.x * scale, origin.bottom + start.y * scale
@@ -305,11 +427,25 @@ function Mock.Rect(object)
     local left, right, top, bottom, centerX, centerY
     for point, anchor in pairs(object.points) do
         local target = Mock.Rect(anchor.relativeTo)
-        if not target then return nil end
+        if not target then
+            return nil
+        end
         local x, y = PointIn(target, anchor.relativePoint)
         x, y = x + anchor.x * scale, y + anchor.y * scale
-        if point:find("LEFT") then left = x elseif point:find("RIGHT") then right = x else centerX = x end
-        if point:find("TOP") then top = y elseif point:find("BOTTOM") then bottom = y else centerY = y end
+        if point:find("LEFT") then
+            left = x
+        elseif point:find("RIGHT") then
+            right = x
+        else
+            centerX = x
+        end
+        if point:find("TOP") then
+            top = y
+        elseif point:find("BOTTOM") then
+            bottom = y
+        else
+            centerY = y
+        end
     end
 
     local width, height = rawget(object, "width"), rawget(object, "height")
@@ -319,22 +455,19 @@ function Mock.Rect(object)
     end
     width, height = (width or 0) * scale, (height or 0) * scale
 
-    if left and right then
-        width = right - left
-    elseif left then
+    -- Two anchors on a side set both edges; otherwise the size places the missing one.
+    if left and not right then
         right = left + width
-    elseif right then
+    elseif right and not left then
         left = right - width
-    else
+    elseif not left then
         left, right = centerX - width / 2, centerX + width / 2
     end
-    if top and bottom then
-        height = top - bottom
-    elseif top then
+    if top and not bottom then
         bottom = top - height
-    elseif bottom then
+    elseif bottom and not top then
         top = bottom + height
-    else
+    elseif not top then
         top, bottom = centerY + height / 2, centerY - height / 2
     end
     return { left = left, right = right, top = top, bottom = bottom }
@@ -415,11 +548,14 @@ local TEMPLATES = {
         frame.callbacks = {}
         function frame.Init(self, value, minValue, maxValue, steps, formatters)
             assert(type(value) == "number" and minValue < maxValue and steps > 0 and type(formatters) == "table")
-            self.value, self.minValue, self.maxValue, self.steps, self.formatters = value, minValue, maxValue, steps, formatters
+            self.value, self.minValue, self.maxValue, self.steps, self.formatters =
+                value, minValue, maxValue, steps, formatters
         end
         function frame.RegisterCallback(self, event, fn, owner)
             assert(event == "OnValueChanged" and type(fn) == "function" and owner ~= nil)
-            table.insert(self.callbacks, function(value) fn(owner, value) end)
+            table.insert(self.callbacks, function(value)
+                fn(owner, value)
+            end)
         end
         function frame.SetValue(self, value)
             assert(rawget(self, "minValue"), "SetValue before Init")
@@ -431,7 +567,9 @@ local TEMPLATES = {
                 end
             end
         end
-        function frame.IsSliderEnabled(self) return rawget(self, "enabled") ~= false end
+        function frame.IsSliderEnabled(self)
+            return rawget(self, "enabled") ~= false
+        end
     end,
     WowScrollBoxList = function(frame)
         function frame.SetDataProvider(self, provider, retain)
@@ -490,8 +628,12 @@ local function NewTooltip()
             postCall(self, { type = TOOLTIP_DATA_ITEM, id = itemID })
         end
     end
-    function tooltip.SetOwner(self, owner) self.owner = owner end
-    function tooltip.GetOwner(self) return rawget(self, "owner") end
+    function tooltip.SetOwner(self, owner)
+        self.owner = owner
+    end
+    function tooltip.GetOwner(self)
+        return rawget(self, "owner")
+    end
     function tooltip.SetHyperlink(self, link)
         self.link = link
         local itemID = link:match("|Hitem:(%d+)")
@@ -503,8 +645,12 @@ local function NewTooltip()
         self.itemID = id
         Fill(self, id)
     end
-    function tooltip.AddLine(self, line) table.insert(self.lines, line) end
-    function tooltip.AddDoubleLine(self, left, right) table.insert(self.lines, left .. "=" .. right) end
+    function tooltip.AddLine(self, line)
+        table.insert(self.lines, line)
+    end
+    function tooltip.AddDoubleLine(self, left, right)
+        table.insert(self.lines, left .. "=" .. right)
+    end
     return tooltip
 end
 
@@ -515,12 +661,30 @@ end
 local function InstallApi()
     local G = realG
 
-    G.time = function(t) if t then return os.time(t) end return world.now end
-    G.date = function(format, t) return os.date(format, t or world.now) end
-    G.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
-    G.print = function(...) table.insert(world.printed, table.concat({ ... }, " ")) end
-    G.GetLocale = function() return world.locale end
-    G.BreakUpLargeNumbers = function(n) return tostring(n) end
+    G.time = function(t)
+        if t then
+            return os.time(t)
+        end
+        return world.now
+    end
+    G.date = function(format, t)
+        return os.date(format, t or world.now)
+    end
+    G.wipe = function(t)
+        for k in pairs(t) do
+            t[k] = nil
+        end
+        return t
+    end
+    G.print = function(...)
+        table.insert(world.printed, table.concat({ ... }, " "))
+    end
+    G.GetLocale = function()
+        return world.locale
+    end
+    G.BreakUpLargeNumbers = function(n)
+        return tostring(n)
+    end
     G.hooksecurefunc = function(a, b, c)
         local target, name, hook = G, a, b
         if type(a) == "table" then
@@ -540,10 +704,17 @@ local function InstallApi()
     G.UIParent.rect = { left = 0, right = 1920, top = 1080, bottom = 0 }
     G.Minimap = NewObject({ width = 140, height = 140, centerX = 100, centerY = 100, effectiveScale = 2 })
     G.Minimap.rect = { left = 1700, right = 1840, top = 1060, bottom = 920 }
-    G.GetCursorPosition = function() return world.cursorX, world.cursorY end
+    G.GetCursorPosition = function()
+        return world.cursorX, world.cursorY
+    end
     G.UISpecialFrames = {}
     G.SlashCmdList = {}
-    G.ITEM_QUALITY_COLORS = { [0] = { r = 0.6, g = 0.6, b = 0.6 }, [1] = { r = 1, g = 1, b = 1 }, [2] = { r = 0, g = 1, b = 0 }, [3] = { r = 0, g = 0.44, b = 0.87 } }
+    G.ITEM_QUALITY_COLORS = {
+        [0] = { r = 0.6, g = 0.6, b = 0.6 },
+        [1] = { r = 1, g = 1, b = 1 },
+        [2] = { r = 0, g = 1, b = 0 },
+        [3] = { r = 0, g = 0.44, b = 0.87 },
+    }
     G.RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 }, WARRIOR = { r = 0.78, g = 0.61, b = 0.43 } }
     G.GameTooltip = NewTooltip()
     G.ItemRefTooltip = NewTooltip()
@@ -561,11 +732,15 @@ local function InstallApi()
         RegisterCanvasLayoutCategory = function(frame, name)
             assert(type(frame) == "table" and type(name) == "string")
             local category = { name = name, id = 1000 + #world.settingsCategories, frame = frame }
-            function category:GetID() return self.id end
+            function category:GetID()
+                return self.id
+            end
             table.insert(world.settingsCategories, category)
             return category
         end,
-        RegisterAddOnCategory = function(category) category.registered = true end,
+        RegisterAddOnCategory = function(category)
+            category.registered = true
+        end,
         OpenToCategory = function(categoryID)
             assert(type(categoryID) == "number")
             world.openedSettings = categoryID
@@ -574,15 +749,25 @@ local function InstallApi()
     G.DEFAULTS = "Defaults"
     G.MinimalSliderWithSteppersMixin = {
         Label = { Left = 1, Right = 2, Top = 3, Min = 4, Max = 5 },
-        Event = { OnValueChanged = "OnValueChanged", OnInteractStart = "OnInteractStart", OnInteractEnd = "OnInteractEnd" },
+        Event = {
+            OnValueChanged = "OnValueChanged",
+            OnInteractStart = "OnInteractStart",
+            OnInteractEnd = "OnInteractEnd",
+        },
     }
 
     G.ButtonFrameTemplate_HideButtonBar = function(frame)
         frame.Inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 4)
     end
-    G.PanelTemplates_SetNumTabs = function(frame, count) frame.numTabs = count end
-    G.PanelTemplates_SelectTab = function(tab) tab.selected = true end
-    G.PanelTemplates_DeselectTab = function(tab) tab.selected = false end
+    G.PanelTemplates_SetNumTabs = function(frame, count)
+        frame.numTabs = count
+    end
+    G.PanelTemplates_SelectTab = function(tab)
+        tab.selected = true
+    end
+    G.PanelTemplates_DeselectTab = function(tab)
+        tab.selected = false
+    end
     G.PanelTemplates_SetTab = function(frame, index)
         frame.selectedTab = index
         for position, tab in ipairs(rawget(frame, "Tabs") or {}) do
@@ -592,11 +777,15 @@ local function InstallApi()
         end
     end
     G.ScrollBoxConstants = { RetainScrollPosition = true }
-    G.CreateDataProvider = function(collection) return { collection = collection } end
+    G.CreateDataProvider = function(collection)
+        return { collection = collection }
+    end
     G.CreateScrollBoxListLinearView = function()
         return {
             extent = 20,
-            SetElementExtent = function(self, extent) self.extent = extent end,
+            SetElementExtent = function(self, extent)
+                self.extent = extent
+            end,
             SetElementInitializer = function(self, frameType, initializer)
                 assert(frameType == "Button")
                 self.initializer = initializer
@@ -604,16 +793,26 @@ local function InstallApi()
         }
     end
     G.ScrollUtil = {
-        InitScrollBoxListWithScrollBar = function(scrollBox, _, view) scrollBox.view = view end,
+        InitScrollBoxListWithScrollBar = function(scrollBox, _, view)
+            scrollBox.view = view
+        end,
     }
 
     G.C_Timer = {
-        After = function(_, fn) table.insert(world.timers, fn) end,
+        After = function(_, fn)
+            table.insert(world.timers, fn)
+        end,
     }
 
-    G.UnitName = function() return "Primo" end
-    G.GetRealmName = function() return world.realm end
-    G.GetNormalizedRealmName = function() return world.realm end
+    G.UnitName = function()
+        return "Primo"
+    end
+    G.GetRealmName = function()
+        return world.realm
+    end
+    G.GetNormalizedRealmName = function()
+        return world.realm
+    end
     G.GetAutoCompleteRealms = function()
         local realms = {}
         for index, realm in ipairs(world.connectedRealms) do
@@ -621,15 +820,23 @@ local function InstallApi()
         end
         return realms
     end
-    G.UnitClass = function() return "Mage", "MAGE" end
-    G.GetMoney = function() return world.money end
+    G.UnitClass = function()
+        return "Mage", "MAGE"
+    end
+    G.GetMoney = function()
+        return world.money
+    end
 
     G.C_CurrencyInfo = {
-        GetCoinTextureString = function(copper) return tostring(copper) .. "c" end,
+        GetCoinTextureString = function(copper)
+            return tostring(copper) .. "c"
+        end,
     }
 
     G.C_Item = {
-        DoesItemExist = function(location) return SplitBagSlot(location) ~= nil end,
+        DoesItemExist = function(location)
+            return SplitBagSlot(location) ~= nil
+        end,
         -- Nothing until the item has loaded. Only the vendor price, the eleventh value,
         -- and the kind of binding, the fourteenth, are read.
         GetItemInfo = function(item)
@@ -637,24 +844,54 @@ local function InstallApi()
             if world.unloadedItems[itemID] then
                 return nil
             end
-            return "Item", tostring(item), 1, 1, 1, "", "", 1, "", 1, world.vendorPrices[itemID] or 0,
-                7, 0, world.itemBinds[itemID] or 0
+            return "Item",
+                tostring(item),
+                1,
+                1,
+                1,
+                "",
+                "",
+                1,
+                "",
+                1,
+                world.vendorPrices[itemID] or 0,
+                7,
+                0,
+                world.itemBinds[itemID] or 0
         end,
-        RequestLoadItemDataByID = function(itemID) world.itemLoads[itemID] = true end,
-        GetItemID = function(location) return SplitBagSlot(location).itemID end,
-        GetItemName = function(location) return SplitBagSlot(location).itemName end,
-        GetItemLink = function(location) return SplitBagSlot(location).hyperlink end,
-        GetItemQuality = function(location) return SplitBagSlot(location).quality end,
-        GetItemNameByID = function(id) return world.itemCache[id] end,
-        GetItemQualityByID = function() return nil end,
-        GetItemIconByID = function(id) return id and (1000 + id) or nil end,
+        RequestLoadItemDataByID = function(itemID)
+            world.itemLoads[itemID] = true
+        end,
+        GetItemID = function(location)
+            return SplitBagSlot(location).itemID
+        end,
+        GetItemName = function(location)
+            return SplitBagSlot(location).itemName
+        end,
+        GetItemLink = function(location)
+            return SplitBagSlot(location).hyperlink
+        end,
+        GetItemQuality = function(location)
+            return SplitBagSlot(location).quality
+        end,
+        GetItemNameByID = function(id)
+            return world.itemCache[id]
+        end,
+        GetItemQualityByID = function()
+            return nil
+        end,
+        GetItemIconByID = function(id)
+            return id and (1000 + id) or nil
+        end,
         GetItemInfoInstant = function(name)
             local linked = tonumber(name:match("item:(%d+)"))
             if linked then
                 return linked, "", "", "", 1000 + linked, world.itemClasses[linked] or 7
             end
             for id, cached in pairs(world.itemCache) do
-                if cached == name then return id end
+                if cached == name then
+                    return id
+                end
             end
         end,
     }
@@ -670,20 +907,31 @@ local function InstallApi()
         BankType = { Character = 0, Guild = 1, Account = 2 },
         TooltipDataType = { Item = TOOLTIP_DATA_ITEM, Spell = 1, Unit = 2 },
         BagIndex = {
-            Backpack = 0, Bag_1 = 1, Bag_2 = 2, Bag_3 = 3, Bag_4 = 4, ReagentBag = 5,
-            CharacterBankTab_1 = 6, CharacterBankTab_2 = 7, AccountBankTab_1 = 12,
+            Backpack = 0,
+            Bag_1 = 1,
+            Bag_2 = 2,
+            Bag_3 = 3,
+            Bag_4 = 4,
+            ReagentBag = 5,
+            CharacterBankTab_1 = 6,
+            CharacterBankTab_2 = 7,
+            AccountBankTab_1 = 12,
         },
     }
 
     G.ItemLocation = {
-        CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end,
+        CreateFromBagAndSlot = function(_, bag, slot)
+            return { bag = bag, slot = slot }
+        end,
     }
     -- Only the shift modifier is pressed in tests, and it is the default for every action.
     G.IsModifiedClick = function(action)
         assert(type(action) == "string")
         return world.shiftDown == true
     end
-    G.InCombatLockdown = function() return world.inCombat == true end
+    G.InCombatLockdown = function()
+        return world.inCombat == true
+    end
     G.SetOverrideBinding = function(owner, _, key, command)
         assert(owner ~= nil and type(key) == "string" and command:find("^CLICK .+:LeftButton$"))
         assert(not world.inCombat, "Key bindings cannot change in combat")
@@ -731,10 +979,18 @@ local function InstallApi()
             return assert(world.recipes[recipeID], "No such recipe")
         end,
         -- The open profession window: nil while none is open.
-        IsTradeSkillReady = function() return world.profession ~= nil end,
-        IsTradeSkillLinked = function() return world.profession ~= nil and world.profession.linked == true end,
-        IsTradeSkillGuild = function() return false end,
-        IsNPCCrafting = function() return false end,
+        IsTradeSkillReady = function()
+            return world.profession ~= nil
+        end,
+        IsTradeSkillLinked = function()
+            return world.profession ~= nil and world.profession.linked == true
+        end,
+        IsTradeSkillGuild = function()
+            return false
+        end,
+        IsNPCCrafting = function()
+            return false
+        end,
         GetBaseProfessionInfo = function()
             local profession = world.profession
             return profession and { professionID = profession.id, professionName = profession.name } or {}
@@ -748,8 +1004,14 @@ local function InstallApi()
             if not recipe then
                 return nil
             end
-            return { recipeID = recipeID, name = recipe.name, icon = recipe.icon, learned = recipe.learned ~= false,
-                isRecraft = false, isSalvageRecipe = recipe.salvage == true }
+            return {
+                recipeID = recipeID,
+                name = recipe.name,
+                icon = recipe.icon,
+                learned = recipe.learned ~= false,
+                isRecraft = false,
+                isSalvageRecipe = recipe.salvage == true,
+            }
         end,
     }
 
@@ -763,27 +1025,40 @@ local function InstallApi()
     }
 
     G.C_Bank = {
-        CanViewBank = function(bankType) return world.canViewBank[bankType] ~= false end,
+        CanViewBank = function(bankType)
+            return world.canViewBank[bankType] ~= false
+        end,
         FetchPurchasedBankTabIDs = function(bankType)
             if bankType == G.Enum.BankType.Account then
                 return { G.Enum.BagIndex.AccountBankTab_1 }
             end
             return { G.Enum.BagIndex.CharacterBankTab_1, G.Enum.BagIndex.CharacterBankTab_2 }
         end,
-        FetchDepositedMoney = function() return world.warbandMoney end,
+        FetchDepositedMoney = function()
+            return world.warbandMoney
+        end,
     }
 
     G.C_AuctionHouse = {
         -- Each returns whether the game wants the listing confirmed.
         PostItem = function(location, duration, quantity, bid, buyout)
             table.insert(world.posts, {
-                kind = "item", location = location, duration = duration, quantity = quantity, bid = bid, price = buyout,
+                kind = "item",
+                location = location,
+                duration = duration,
+                quantity = quantity,
+                bid = bid,
+                price = buyout,
             })
             return world.postNeedsConfirmation == true
         end,
         PostCommodity = function(location, duration, quantity, unitPrice)
             table.insert(world.posts, {
-                kind = "commodity", location = location, duration = duration, quantity = quantity, price = unitPrice,
+                kind = "commodity",
+                location = location,
+                duration = duration,
+                quantity = quantity,
+                price = unitPrice,
             })
             return world.postNeedsConfirmation == true
         end,
@@ -814,7 +1089,9 @@ local function InstallApi()
             end
             return total
         end,
-        IsThrottledMessageSystemReady = function() return not world.throttled end,
+        IsThrottledMessageSystemReady = function()
+            return not world.throttled
+        end,
         StartCommoditiesPurchase = function(itemID, quantity)
             table.insert(world.purchaseSteps, "start " .. itemID .. " x" .. quantity)
         end,
@@ -860,28 +1137,57 @@ local function InstallApi()
         ConfirmPostCommodity = function() end,
         CancelSell = function() end,
         CancelAuction = function() end,
-        GetCancelCost = function(id) return world.cancelCosts[id] or 0 end,
-        CalculateItemDeposit = function(_, _, quantity) return 100 * quantity end,
-        CalculateCommodityDeposit = function(_, _, quantity) return 10 * quantity end,
-        GetOwnedAuctions = function() return world.owned end,
+        GetCancelCost = function(id)
+            return world.cancelCosts[id] or 0
+        end,
+        CalculateItemDeposit = function(_, _, quantity)
+            return 100 * quantity
+        end,
+        CalculateCommodityDeposit = function(_, _, quantity)
+            return 10 * quantity
+        end,
+        GetOwnedAuctions = function()
+            return world.owned
+        end,
         -- The whole auction house, read back by 0-based index once the event fires.
         -- Sent while throttled, the request is lost and the server says so.
         ReplicateItems = function()
             if world.throttled then
-                G.C_Timer.After(0, function() Mock.Fire("AUCTION_HOUSE_THROTTLED_MESSAGE_DROPPED") end)
+                G.C_Timer.After(0, function()
+                    Mock.Fire("AUCTION_HOUSE_THROTTLED_MESSAGE_DROPPED")
+                end)
                 return
             end
             world.replicateRequests = world.replicateRequests + 1
         end,
-        GetNumReplicateItems = function() return #world.replicate end,
+        GetNumReplicateItems = function()
+            return #world.replicate
+        end,
         GetReplicateItemInfo = function(index)
-            assert(type(index) == "number" and index >= 0 and index < #world.replicate,
-                "Replicate index out of range: " .. tostring(index))
+            assert(
+                type(index) == "number" and index >= 0 and index < #world.replicate,
+                "Replicate index out of range: " .. tostring(index)
+            )
             world.replicateReads = world.replicateReads + 1
             local auction = world.replicate[index + 1]
-            return "Item " .. auction.itemID, 1000 + auction.itemID, auction.count, 1, true, 1, "", 0, 0,
-                auction.buyout, 0, nil, nil, "Seller", "Seller-Hyjal", auction.saleStatus or 0,
-                auction.itemID, true
+            return "Item " .. auction.itemID,
+                1000 + auction.itemID,
+                auction.count,
+                1,
+                true,
+                1,
+                "",
+                0,
+                0,
+                auction.buyout,
+                0,
+                nil,
+                nil,
+                "Seller",
+                "Seller-Hyjal",
+                auction.saleStatus or 0,
+                auction.itemID,
+                true
         end,
         QueryOwnedAuctions = function(sorts)
             assert(type(sorts) == "table" and sorts[1] and sorts[1].sortOrder ~= nil)
@@ -890,15 +1196,34 @@ local function InstallApi()
     }
 
     -- Mail: taking is asynchronous, as on the server. See Mock.CompleteTake/FailTake.
-    G.GetInboxNumItems = function() return #world.mails, #world.mails end
+    G.GetInboxNumItems = function()
+        return #world.mails, #world.mails
+    end
     G.GetInboxHeaderInfo = function(index)
         local mail = world.mails[index]
-        if not mail then return end
+        if not mail then
+            return
+        end
         local itemCount = 0
-        for _ in pairs(mail.items or {}) do itemCount = itemCount + 1 end
+        for _ in pairs(mail.items or {}) do
+            itemCount = itemCount + 1
+        end
         local first = mail.items and mail.items[1]
-        return nil, nil, "Auction House", mail.subject, mail.money or 0, 0, mail.daysLeft or 30, itemCount,
-            false, false, false, false, false, first and first.count, first and first.link
+        return nil,
+            nil,
+            "Auction House",
+            mail.subject,
+            mail.money or 0,
+            0,
+            mail.daysLeft or 30,
+            itemCount,
+            false,
+            false,
+            false,
+            false,
+            false,
+            first and first.count,
+            first and first.link
     end
     G.GetInboxItem = function(index, attachment)
         local item = world.mails[index] and world.mails[index].items and world.mails[index].items[attachment]
@@ -909,18 +1234,38 @@ local function InstallApi()
     G.GetInboxInvoiceInfo = function(index)
         local mail = world.mails[index]
         local invoice = mail and mail.invoice
-        if not invoice then return nil end
-        if invoice.needsBody and not mail.bodyLoaded then return nil end
-        return invoice.type, invoice.name, invoice.player, invoice.bid, invoice.buyout, invoice.deposit,
-            invoice.consignment, 0, nil, nil, invoice.count, invoice.commodity
+        if not invoice then
+            return nil
+        end
+        if invoice.needsBody and not mail.bodyLoaded then
+            return nil
+        end
+        return invoice.type,
+            invoice.name,
+            invoice.player,
+            invoice.bid,
+            invoice.buyout,
+            invoice.deposit,
+            invoice.consignment,
+            0,
+            nil,
+            nil,
+            invoice.count,
+            invoice.commodity
     end
     G.GetInboxText = function(index)
         world.mails[index].bodyLoaded = true
         world.bodiesLoaded = world.bodiesLoaded + 1
     end
-    G.TakeInboxMoney = function(index) table.insert(world.takes, { index = index }) end
-    G.TakeInboxItem = function(index, attachment) table.insert(world.takes, { index = index, attachment = attachment }) end
-    G.AutoLootMailItem = function(index) table.insert(world.takes, { index = index, all = true }) end
+    G.TakeInboxMoney = function(index)
+        table.insert(world.takes, { index = index })
+    end
+    G.TakeInboxItem = function(index, attachment)
+        table.insert(world.takes, { index = index, attachment = attachment })
+    end
+    G.AutoLootMailItem = function(index)
+        table.insert(world.takes, { index = index, all = true })
+    end
 
     G.AUCTION_SOLD_MAIL_SUBJECT = world.subjects.sold
     G.AUCTION_WON_MAIL_SUBJECT = world.subjects.won
@@ -1026,8 +1371,10 @@ function Mock.SettingsControl(name)
                 if kind and rawget(widget, "parent") == row then
                     local control = { kind = kind, widget = widget, row = row, label = object }
                     local setting = {}
-                    function setting:GetName() return name end
-                    function setting:GetValue()
+                    function setting.GetName()
+                        return name
+                    end
+                    function setting.GetValue()
                         if kind == "checkbox" then
                             return widget:GetChecked()
                         elseif kind == "slider" then
@@ -1039,7 +1386,7 @@ function Mock.SettingsControl(name)
                             end
                         end
                     end
-                    function setting:SetValue(value)
+                    function setting.SetValue(_, value)
                         if kind == "checkbox" then
                             widget:SetChecked(value)
                             widget.scripts.OnClick(widget, "LeftButton")
@@ -1098,8 +1445,16 @@ function Mock.LoadAuctionHouseUI()
     frame.BuyMode = modes[1]
     frame.numTabs = 3
     -- The game's own dialog reads a listing to confirm back from these.
-    frame.ItemSellFrame = { CachePendingPost = function(_, ...) world.pendingPost = { kind = "item", ... } end }
-    frame.CommoditiesSellFrame = { CachePendingPost = function(_, ...) world.pendingPost = { kind = "commodity", ... } end }
+    frame.ItemSellFrame = {
+        CachePendingPost = function(_, ...)
+            world.pendingPost = { kind = "item", ... }
+        end,
+    }
+    frame.CommoditiesSellFrame = {
+        CachePendingPost = function(_, ...)
+            world.pendingPost = { kind = "commodity", ... }
+        end,
+    }
     frame:SetDisplayMode(frame.BuyMode)
     rawset(realG, "AuctionHouseFrame", frame)
     Mock.Fire("ADDON_LOADED", "Blizzard_AuctionHouseUI")
@@ -1128,8 +1483,12 @@ function Mock.UseRealisticMoney()
             local digits = tostring(gold):reverse():gsub("(%d%d%d)", "%1 "):reverse():gsub("^ ", "")
             table.insert(parts, digits .. " " .. coin)
         end
-        if silver > 0 then table.insert(parts, silver .. " " .. coin) end
-        if bronze > 0 or #parts == 0 then table.insert(parts, bronze .. " " .. coin) end
+        if silver > 0 then
+            table.insert(parts, silver .. " " .. coin)
+        end
+        if bronze > 0 or #parts == 0 then
+            table.insert(parts, bronze .. " " .. coin)
+        end
         return table.concat(parts, " ")
     end
 end
@@ -1232,7 +1591,6 @@ function Mock.Boot(options)
 
     setmetatable(realG, nil)
     realG.TradingEssentialsDB = nil
-    realG.TradingEssentials = nil
     realG.TradingEssentialsMainFrame = nil
     realG.TradingEssentialsMinimapButton = nil
     realG.TradingEssentialsExportFrame = nil

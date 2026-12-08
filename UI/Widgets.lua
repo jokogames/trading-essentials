@@ -467,7 +467,8 @@ local function BuildRow(tbl, row)
             textX = x + MARKER_SIZE + MARKER_GAP
             textWidth = column.width - MARKER_SIZE - MARKER_GAP
         end
-        local cell = row:CreateFontString(nil, "ARTWORK", column.item and "GameFontHighlight" or "GameFontHighlightSmall")
+        local cell =
+            row:CreateFontString(nil, "ARTWORK", column.item and "GameFontHighlight" or "GameFontHighlightSmall")
         cell:SetPoint("LEFT", row, "LEFT", textX, 0)
         cell:SetWidth(textWidth)
         cell:SetJustifyH(column.align or "LEFT")

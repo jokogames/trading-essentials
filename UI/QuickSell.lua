@@ -30,8 +30,10 @@ local SHORTCUTS = {
 }
 
 local view, listTable = nil, nil
-local content, emptyText, icon, nameText, quantityBox, maxButton, priceBox, lowestText = nil, nil, nil, nil, nil, nil, nil, nil
-local durations, depositText, totalText, warningText, postButton, nextButton, previousButton = nil, nil, nil, nil, nil, nil, nil
+local content, emptyText, icon, nameText, quantityBox, maxButton, priceBox, lowestText =
+    nil, nil, nil, nil, nil, nil, nil, nil
+local durations, depositText, totalText, warningText, postButton, nextButton, previousButton =
+    nil, nil, nil, nil, nil, nil, nil
 
 local active = false
 local items = {}
@@ -385,10 +387,25 @@ function UI.CreateQuickSellView(parent)
 
     listTable = UI.CreateTable(view, {
         columns = {
-            { key = "name", title = L["Item"], width = 270, item = true, ascendingFirst = true,
-                sort = function(row) return row.name and row.name:lower() end },
-            { key = "qty", title = L["Qty"], width = 50, align = "RIGHT",
-                text = function(row) return ns.FormatCount(row.qty) end },
+            {
+                key = "name",
+                title = L["Item"],
+                width = 270,
+                item = true,
+                ascendingFirst = true,
+                sort = function(row)
+                    return row.name and row.name:lower()
+                end,
+            },
+            {
+                key = "qty",
+                title = L["Qty"],
+                width = 50,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatCount(row.qty)
+                end,
+            },
         },
         sort = { key = "name", ascending = true },
         onEnter = function(owner, row)

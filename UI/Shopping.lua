@@ -158,8 +158,12 @@ local function UpdateDetail()
             if not auction then
                 infoText:SetText(L["None on sale"])
             else
-                infoText:SetText(L["Cheapest: %s for %s"]:format(BreakUpLargeNumbers(auction.quantity),
-                    ns.FormatMoney(auction.buyoutAmount)))
+                infoText:SetText(
+                    L["Cheapest: %s for %s"]:format(
+                        BreakUpLargeNumbers(auction.quantity),
+                        ns.FormatMoney(auction.buyoutAmount)
+                    )
+                )
                 ShowWarning(CurrentWarning(), CraftHint(auction.buyoutAmount / auction.quantity))
                 if state == "priced" then
                     infoText:SetText(L["Exact total: %s"]:format(ns.FormatExactMoney(pricedTotal)))
@@ -178,8 +182,13 @@ local function UpdateDetail()
                 infoText:SetText(L["None on sale"])
             else
                 if quote.average then
-                    infoText:SetText(L["Lowest %s, average %s, total %s"]:format(ns.FormatMoney(quote.lowest),
-                        ns.FormatMoney(quote.average), ns.FormatMoney(quote.total)))
+                    infoText:SetText(
+                        L["Lowest %s, average %s, total %s"]:format(
+                            ns.FormatMoney(quote.lowest),
+                            ns.FormatMoney(quote.average),
+                            ns.FormatMoney(quote.total)
+                        )
+                    )
                 else
                     infoText:SetText(ns.FormatMoney(quote.lowest))
                 end
@@ -486,14 +495,39 @@ local function BuildRecipes(left)
 
     recipeTable = UI.CreateTable(left, {
         columns = {
-            { key = "name", title = L["Recipe"], width = 134, ascendingFirst = true,
-                sort = function(row) return row.name and row.name:lower() end,
-                text = function(row) return row.name end },
-            { key = "crafts", title = "×", width = 30, align = "RIGHT",
-                text = function(row) return BreakUpLargeNumbers(row.crafts) end },
-            { key = "margin", title = L["Margin"], width = 86, align = "RIGHT",
-                text = function(row) return ns.FormatSignedMoney(row.margin) end,
-                color = function(row) return UI.ColorForAmount(row.margin) end },
+            {
+                key = "name",
+                title = L["Recipe"],
+                width = 134,
+                ascendingFirst = true,
+                sort = function(row)
+                    return row.name and row.name:lower()
+                end,
+                text = function(row)
+                    return row.name
+                end,
+            },
+            {
+                key = "crafts",
+                title = "×",
+                width = 30,
+                align = "RIGHT",
+                text = function(row)
+                    return BreakUpLargeNumbers(row.crafts)
+                end,
+            },
+            {
+                key = "margin",
+                title = L["Margin"],
+                width = 86,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatSignedMoney(row.margin)
+                end,
+                color = function(row)
+                    return UI.ColorForAmount(row.margin)
+                end,
+            },
         },
         -- The most profitable first.
         sort = { key = "margin", ascending = false },
@@ -547,17 +581,55 @@ local function BuildList(right)
 
     listTable = UI.CreateTable(right, {
         columns = {
-            { key = "name", title = L["Item"], width = 160, item = true, ascendingFirst = true,
-                sort = function(row) return row.name and row.name:lower() end },
-            { key = "need", title = L["Need"], width = 44, align = "RIGHT",
-                text = function(row) return BreakUpLargeNumbers(row.need) end },
-            { key = "have", title = L["Held"], width = 48, align = "RIGHT",
-                text = function(row) return BreakUpLargeNumbers(row.have) end },
-            { key = "buy", title = L["Buy"], width = 52, align = "RIGHT",
-                text = function(row) return ns.FormatCount(row.buy) end,
-                color = function(row) return row.buy == 0 and Colors.muted or nil end },
-            { key = "unit", title = L["Unit price"], width = 84, align = "RIGHT",
-                text = function(row) return ns.FormatMoney(row.unit) end },
+            {
+                key = "name",
+                title = L["Item"],
+                width = 160,
+                item = true,
+                ascendingFirst = true,
+                sort = function(row)
+                    return row.name and row.name:lower()
+                end,
+            },
+            {
+                key = "need",
+                title = L["Need"],
+                width = 44,
+                align = "RIGHT",
+                text = function(row)
+                    return BreakUpLargeNumbers(row.need)
+                end,
+            },
+            {
+                key = "have",
+                title = L["Held"],
+                width = 48,
+                align = "RIGHT",
+                text = function(row)
+                    return BreakUpLargeNumbers(row.have)
+                end,
+            },
+            {
+                key = "buy",
+                title = L["Buy"],
+                width = 52,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatCount(row.buy)
+                end,
+                color = function(row)
+                    return row.buy == 0 and Colors.muted or nil
+                end,
+            },
+            {
+                key = "unit",
+                title = L["Unit price"],
+                width = 84,
+                align = "RIGHT",
+                text = function(row)
+                    return ns.FormatMoney(row.unit)
+                end,
+            },
         },
         sort = { key = "name", ascending = true },
         onEnter = ShowRowTooltip,

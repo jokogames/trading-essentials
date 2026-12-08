@@ -7,19 +7,43 @@ local CHART_HEIGHT = 150
 local MAX_BARS = 60
 
 local TILES = {
-    { key = "net", label = L["Net profit"], icon = "Interface\\Icons\\INV_Misc_Coin_02",
-        hint = L["Net profit = sales - purchases - fees"] },
-    { key = "profit", label = L["Profit on sales"], icon = "Interface\\Icons\\INV_Misc_Coin_17",
-        hint = L["Sales after the cut, less lost deposits and cancellations, less what the units sold cost to buy or craft. Units neither bought nor crafted count as free"] },
+    {
+        key = "net",
+        label = L["Net profit"],
+        icon = "Interface\\Icons\\INV_Misc_Coin_02",
+        hint = L["Net profit = sales - purchases - fees"],
+    },
+    {
+        key = "profit",
+        label = L["Profit on sales"],
+        icon = "Interface\\Icons\\INV_Misc_Coin_17",
+        hint = L["Sales after the cut, less lost deposits and cancellations, less what the units sold cost to buy or craft. Units neither bought nor crafted count as free"],
+    },
     { key = "sales", label = L["Sales"], icon = "Interface\\Icons\\INV_Misc_CoinBag01" },
-    { key = "spent", label = L["Purchases"], icon = "Interface\\Icons\\INV_Crate_03",
-        hint = L["Purchases whose mail invoice could not be read have no price: they count as zero, and the corner shows how many"] },
-    { key = "fees", label = L["Fees"], icon = "Interface\\Icons\\INV_Scroll_03",
-        hint = L["Fees = cut + unrefunded deposits + cancellation costs"] },
-    { key = "sellThrough", label = L["Sell-through"], icon = "Interface\\Icons\\Achievement_Reputation_08",
-        hint = L["Share of listed quantity that sold, among auctions that ended"] },
-    { key = "stockValue", label = L["Stock value (est.)"], icon = "Interface\\Icons\\INV_Box_01",
-        hint = L["Priced with Auctionator or the auction house scan, or your recent sales when neither has a price"] },
+    {
+        key = "spent",
+        label = L["Purchases"],
+        icon = "Interface\\Icons\\INV_Crate_03",
+        hint = L["Purchases whose mail invoice could not be read have no price: they count as zero, and the corner shows how many"],
+    },
+    {
+        key = "fees",
+        label = L["Fees"],
+        icon = "Interface\\Icons\\INV_Scroll_03",
+        hint = L["Fees = cut + unrefunded deposits + cancellation costs"],
+    },
+    {
+        key = "sellThrough",
+        label = L["Sell-through"],
+        icon = "Interface\\Icons\\Achievement_Reputation_08",
+        hint = L["Share of listed quantity that sold, among auctions that ended"],
+    },
+    {
+        key = "stockValue",
+        label = L["Stock value (est.)"],
+        icon = "Interface\\Icons\\INV_Box_01",
+        hint = L["Priced with Auctionator or the auction house scan, or your recent sales when neither has a price"],
+    },
     { key = "goldChange", label = L["Gold change"], icon = "Interface\\Icons\\Achievement_GuildPerk_CashFlow" },
 }
 
@@ -39,8 +63,10 @@ local function BuildItemRows(summary, analysis)
     local rows = {}
     for key, item in pairs(summary.items) do
         local profit = analysis[key]
-        if (item.soldQty > 0 or item.boughtQty > 0 or (profit and profit.advice))
-            and UI.MatchesSearch(item.name, search) then
+        if
+            (item.soldQty > 0 or item.boughtQty > 0 or (profit and profit.advice))
+            and UI.MatchesSearch(item.name, search)
+        then
             item.avgSale = item.soldQty > 0 and item.gross / item.soldQty or nil
             item.avgPurchase = item.pricedBoughtQty > 0 and item.spent / item.pricedBoughtQty or nil
             item.profit = profit
@@ -70,8 +96,10 @@ local function ShowItemTooltip(owner, row)
         UI.AddMoneyLine(L["After the cut"], profit.proceeds)
         UI.AddMoneyLine(L["Lost fees"], profit.feesLost)
         if profit.costSource then
-            UI.AddMoneyLine(profit.costSource == "bought" and L["Unit cost (bought)"] or L["Unit cost (crafted)"],
-                profit.unitCost)
+            UI.AddMoneyLine(
+                profit.costSource == "bought" and L["Unit cost (bought)"] or L["Unit cost (crafted)"],
+                profit.unitCost
+            )
         else
             UI.AddValueLine(GameTooltip, L["Unit cost"], L["Free: neither bought nor crafted"])
         end
@@ -105,8 +133,9 @@ local function Refresh()
     tiles.profit:SetValue(ns.FormatSignedMoney(profit), UI.ColorForAmount(profit))
     tiles.sales:SetValue(ns.FormatMoney(summary.gross))
     tiles.spent:SetValue(ns.FormatMoney(summary.spent))
-    tiles.spent:SetNote(summary.unpricedPurchases > 0
-        and L["%s unpriced"]:format(BreakUpLargeNumbers(summary.unpricedPurchases)) or "")
+    tiles.spent:SetNote(
+        summary.unpricedPurchases > 0 and L["%s unpriced"]:format(BreakUpLargeNumbers(summary.unpricedPurchases)) or ""
+    )
     tiles.fees:SetValue(ns.FormatMoney(summary.fees))
     tiles.sellThrough:SetValue(summary.sellThrough and ("%d%%"):format(summary.sellThrough * 100 + 0.5) or "-")
     tiles.stockValue:SetValue(ns.FormatMoney(ns.Stockpile.GetValue(characterFilter)))
@@ -146,30 +175,92 @@ UI.RegisterTab({
 
         itemsTable = UI.CreateTable(pane, {
             columns = {
-                { key = "name", title = L["Item"], width = 222, item = true, ascendingFirst = true,
-                    sort = function(row) return row.name and row.name:lower() end },
-                { key = "soldQty", title = L["Sold"], width = 60, align = "RIGHT", text = function(row) return ns.FormatCount(row.soldQty) end },
-                { key = "avgSale", title = L["Avg. sale"], width = 105, align = "RIGHT", text = function(row) return ns.FormatMoney(row.avgSale) end },
-                { key = "sellThrough", title = L["Sold %"], width = 70, align = "RIGHT",
-                    sort = function(row) return row.profit and row.profit.sellThrough end,
+                {
+                    key = "name",
+                    title = L["Item"],
+                    width = 222,
+                    item = true,
+                    ascendingFirst = true,
+                    sort = function(row)
+                        return row.name and row.name:lower()
+                    end,
+                },
+                {
+                    key = "soldQty",
+                    title = L["Sold"],
+                    width = 60,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatCount(row.soldQty)
+                    end,
+                },
+                {
+                    key = "avgSale",
+                    title = L["Avg. sale"],
+                    width = 105,
+                    align = "RIGHT",
+                    text = function(row)
+                        return ns.FormatMoney(row.avgSale)
+                    end,
+                },
+                {
+                    key = "sellThrough",
+                    title = L["Sold %"],
+                    width = 70,
+                    align = "RIGHT",
+                    sort = function(row)
+                        return row.profit and row.profit.sellThrough
+                    end,
                     text = function(row)
                         local ratio = row.profit and row.profit.sellThrough
                         return ratio and ns.FormatPercent(ratio) or "-"
-                    end },
-                { key = "timeToSell", title = L["Time to sell"], width = 85, align = "RIGHT",
-                    sort = function(row) return row.profit and row.profit.timeToSell end,
+                    end,
+                },
+                {
+                    key = "timeToSell",
+                    title = L["Time to sell"],
+                    width = 85,
+                    align = "RIGHT",
+                    sort = function(row)
+                        return row.profit and row.profit.timeToSell
+                    end,
                     text = function(row)
                         local seconds = row.profit and row.profit.timeToSell
                         return seconds and ns.FormatDuration(seconds) or "-"
-                    end },
-                { key = "unitCost", title = L["Unit cost"], width = 105, align = "RIGHT",
-                    sort = function(row) return row.profit and row.profit.unitCost end,
-                    text = function(row) return ns.FormatMoney(row.profit and row.profit.unitCost) end },
-                { key = "profit", title = L["Profit"], width = 110, align = "RIGHT", sort = ProfitOf,
-                    text = function(row) return ns.FormatSignedMoney(ProfitOf(row)) end,
-                    color = function(row) return UI.ColorForAmount(ProfitOf(row)) end },
-                { key = "advice", title = L["Advice"], width = 70,
-                    sort = function(row) return row.profit and row.profit.advice end,
+                    end,
+                },
+                {
+                    key = "unitCost",
+                    title = L["Unit cost"],
+                    width = 105,
+                    align = "RIGHT",
+                    sort = function(row)
+                        return row.profit and row.profit.unitCost
+                    end,
+                    text = function(row)
+                        return ns.FormatMoney(row.profit and row.profit.unitCost)
+                    end,
+                },
+                {
+                    key = "profit",
+                    title = L["Profit"],
+                    width = 110,
+                    align = "RIGHT",
+                    sort = ProfitOf,
+                    text = function(row)
+                        return ns.FormatSignedMoney(ProfitOf(row))
+                    end,
+                    color = function(row)
+                        return UI.ColorForAmount(ProfitOf(row))
+                    end,
+                },
+                {
+                    key = "advice",
+                    title = L["Advice"],
+                    width = 70,
+                    sort = function(row)
+                        return row.profit and row.profit.advice
+                    end,
                     text = function(row)
                         local advice = AdviceOf(row)
                         return advice and advice.label or ""
@@ -177,7 +268,8 @@ UI.RegisterTab({
                     color = function(row)
                         local advice = AdviceOf(row)
                         return advice and AdviceColor(advice) or nil
-                    end },
+                    end,
+                },
             },
             sort = { key = "profit", ascending = false },
             onEnter = ShowItemTooltip,

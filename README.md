@@ -1,6 +1,6 @@
 # Trading Essentials
 
-[![CI](https://github.com/primo-games/trading-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/primo-games/trading-essentials/actions/workflows/ci.yml)
+[![CI](https://github.com/jokogames/trading-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/jokogames/trading-essentials/actions/workflows/ci.yml)
 
 World of Warcraft addon (Retail, 12.1.5) that keeps a record of your auctions and your stock, with statistics.
 
@@ -148,8 +148,8 @@ The fake client used by the tests draws nothing and reflects my reading of the A
 17. **Stock grid**: the window opens on the Stock tab, as a grid. The grid and list buttons at the top right of the tab show their drawings (four squares, three lines) and their tooltips. In the grid, the icons, their quality border, the highlight on hover and the quantity in the bottom right corner look like the bags, the lines are centred, and the tooltip on a slot is the same as on a row.
 18. **Crafts**: opening a profession window records its recipes (not those of a linked profession or a guild member's); the Crafts tab lists them with the right components, quantities and output, and follows the character menu. Clicking a row opens the recipe in the profession window; Shift-click tracks or untracks it.
 
-To inspect the data in game: `/dump TradingEssentials.db.ledger[#TradingEssentials.db.ledger]`.
+To inspect the data in game: `/dump TradingEssentialsDB.ledger[#TradingEssentialsDB.ledger]`.
 
 ## Development
 
-Tests, continuous integration, publishing on CurseForge and the layout of the code are in [docs/development.md](docs/development.md).
+Tests, lint and format, continuous integration, publishing on CurseForge and the layout of the code are in [docs/development.md](docs/development.md).
