@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 -- A button on the edge of the minimap. Its look and geometry follow LibDBIcon, so
@@ -100,10 +102,12 @@ local function CreateButton()
     end)
 end
 
+---@return boolean
 function UI.IsMinimapButtonShown()
     return not GetSettings().hidden
 end
 
+---@param shown boolean
 function UI.SetMinimapButtonShown(shown)
     GetSettings().hidden = not shown
     if button then

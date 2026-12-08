@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 local Selling = ns.Selling
 local Colors = UI.Colors
@@ -37,6 +39,7 @@ local durations, depositText, totalText, warningText, postButton, nextButton, pr
 
 local active = false
 local items = {}
+---@type TradingEssentials.SellItem?
 local current = nil
 local hours = nil
 local searching = false
@@ -234,6 +237,7 @@ ns.OnEvent("PLAYER_REGEN_ENABLED", ApplyShortcuts)
 ns.Subscribe("SELL_SHORTCUTS_CHANGED", ApplyShortcuts)
 
 -- Whether the view is on screen: it follows the bags and holds the keys only then.
+---@param isActive boolean
 function UI.SetQuickSellActive(isActive)
     if active == isActive then
         return
@@ -382,6 +386,8 @@ local function BuildCard(card)
     nextButton:SetPoint("LEFT", previousButton, "RIGHT", 6, 0)
 end
 
+---@param parent Frame
+---@return Frame view
 function UI.CreateQuickSellView(parent)
     view = CreateFrame("Frame", nil, parent)
 

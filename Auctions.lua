@@ -1,8 +1,10 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- Tracks listings and cancellations as they happen, and keeps a per-character
 -- copy of owned auctions so they can be shown away from the auction house.
+---@class TradingEssentials.Auctions
 local Auctions = {}
 ns.Auctions = Auctions
 
@@ -198,6 +200,9 @@ end)
 -- A sale or expiry noticed through the mail ends the auction in our copy, which
 -- otherwise stays stale until the next auction house visit. Mail does not name
 -- the auction, so this matches on the item; the next sync corrects any mismatch.
+---@param itemID? integer
+---@param quantity integer
+---@param includeSold? boolean
 function Auctions.Consume(itemID, quantity, includeSold)
     if not itemID then
         return
@@ -224,11 +229,16 @@ function Auctions.Consume(itemID, quantity, includeSold)
     ns.Publish("AUCTIONS_CHANGED")
 end
 
+---@param auction table
+---@param now? integer
+---@return boolean
 function Auctions.IsLive(auction, now)
     return not auction.expiresAt or auction.expiresAt > (now or time())
 end
 
 -- Returns every known auction not yet over, optionally for a single character.
+---@param characterKey? string
+---@return table[] auctions
 function Auctions.GetAll(characterKey)
     local now = time()
     local rows = {}
@@ -250,6 +260,7 @@ end
 -- found a cheaper offer for, as { [auction] = lowest unit price }. The account's own
 -- auctions do not undercut each other: an item is undercut when the lowest price on
 -- sale is below the account's own lowest.
+---@return table<table, integer> undercut Auction to the lowest unit price on sale.
 function Auctions.GetUndercut()
     local onSale = {}
     local ownLowest = {}

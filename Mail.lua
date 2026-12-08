@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- Sales, purchases and expiries are read from auction house mail: its invoices
@@ -7,6 +8,7 @@ local L = ns.L
 --
 -- The take hooks run after the call, but the server has not answered yet, so the
 -- inbox copy made on the last MAIL_INBOX_UPDATE still lines up with the index.
+---@class TradingEssentials.Mail
 local Mail = {}
 ns.Mail = Mail
 
@@ -240,10 +242,12 @@ ns.OnEvent("MAIL_INBOX_UPDATE", ScanInbox)
 
 -- Summary ---------------------------------------------------------------------------
 
+---@return boolean
 function Mail.IsSummaryEnabled()
     return not ns.db.ui.noMailSummary
 end
 
+---@param enabled boolean
 function Mail.SetSummaryEnabled(enabled)
     ns.db.ui.noMailSummary = not enabled or nil
 end

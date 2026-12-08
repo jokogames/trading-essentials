@@ -2,7 +2,8 @@ if GetLocale() ~= "zhTW" then
     return
 end
 
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 ns.Translation = {
     ["Auctions"] = "拍賣",

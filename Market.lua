@@ -1,10 +1,22 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- Prices read from the auction house itself, scanned only when the player asks for
 -- it. One request replicates every auction of the realm, which the game allows
 -- every 15 minutes. Each item keeps its lowest buyout per unit and the quantity on
 -- sale, and the items the account deals in also keep one price a day, for the trend.
+---@class TradingEssentials.MarketItem
+---@field price integer
+---@field quantity integer
+---@field seenAt integer
+---@field scannedAt integer
+
+---@class TradingEssentials.Offer
+---@field price integer
+---@field source "scan"|"auctionator"
+
+---@class TradingEssentials.Market
 local Market = {}
 ns.Market = Market
 
@@ -58,6 +70,8 @@ local function LoadRealmGroup()
 end
 
 -- Whether a character, from its key, sells on this realm's auction house.
+---@param characterKey string
+---@return boolean
 function Market.SharesAuctionHouse(characterKey)
     local realm = characterKey and characterKey:match("^[^-]+%-(.+)$")
     if not realm then
@@ -80,6 +94,8 @@ end
 
 -- { price, quantity, seenAt, scannedAt } for an item of this realm's auction house,
 -- or nil when no scan ever saw it. quantity is what is on sale since the latest scan.
+---@param itemID integer
+---@return TradingEssentials.MarketItem?
 function Market.GetItem(itemID)
     local data = RealmData()
     local saved = data and data.items[itemID]
@@ -98,6 +114,8 @@ end
 -- The lowest price known to be on sale now, as { price, source }, source being
 -- "scan" or "auctionator", or nil. A scan made today is the most complete answer.
 -- Otherwise Auctionator counts for what it saw today, and only knows the day.
+---@param itemID integer
+---@return TradingEssentials.Offer?
 function Market.GetOffer(itemID)
     local market = Market.GetItem(itemID)
     local scanned = market and market.quantity > 0 and { price = market.price, source = "scan" } or nil
@@ -114,6 +132,7 @@ function Market.GetOffer(itemID)
 end
 
 -- When this realm's auction house was last scanned, or nil.
+---@return integer?
 function Market.GetScannedAt()
     local data = RealmData()
     return data and data.scannedAt
@@ -122,6 +141,9 @@ end
 -- The change of the current price against the latest daily price at least a week
 -- old, and that day's time. Nil without such a price, or when the item is no longer
 -- on sale.
+---@param itemID integer
+---@return number? change As a ratio.
+---@return integer? referenceTime
 function Market.GetChange(itemID)
     local data = RealmData()
     local saved = data and data.items[itemID]
@@ -145,6 +167,8 @@ end
 
 -- The average of an item's daily prices over the month they are kept, or nil with
 -- fewer than a few of them.
+---@param itemID integer
+---@return number?
 function Market.GetUsualPrice(itemID)
     local data = RealmData()
     local history = data and data.history[itemID]
@@ -172,6 +196,7 @@ local function SendQuery()
     end
 end
 
+---@param send fun()
 function Market.SendQuery(send)
     query = { send = send }
     SendQuery()
@@ -294,6 +319,7 @@ ReadSome = function()
     end
 end
 
+---@return integer
 function Market.NextScanAt()
     return (ns.db.market.requestedAt or 0) + SCAN_INTERVAL_SECONDS
 end
@@ -325,6 +351,7 @@ local function ExpireUnanswered()
 end
 
 -- nil, or "waiting" for the server's answer or "reading" it.
+---@return "waiting"|"reading"|nil
 function Market.GetScanState()
     ExpireUnanswered()
     return state
@@ -332,6 +359,7 @@ end
 
 -- Asked for by the player, who is told what happens. Returns whether a scan was
 -- requested.
+---@return boolean requested
 function Market.Scan()
     ExpireUnanswered()
     local message = nil

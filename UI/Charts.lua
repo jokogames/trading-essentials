@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 local Colors = UI.Colors
 
@@ -99,6 +101,10 @@ end
 
 -- Gains and losses stand on either side of a baseline, so sign does not rest on
 -- colour alone. bars: { from, to, net, gross, spent }.
+---@param parent Frame
+---@param width number
+---@param height number
+---@return Frame chart
 function UI.CreateBarChart(parent, width, height)
     local chart = CreateChart(parent, width, height)
 
@@ -173,6 +179,11 @@ local function ValueRange(points)
 end
 
 -- onPoint(point) fills the tooltip for a point. points: { t, from?, value, delta }.
+---@param parent Frame
+---@param width number
+---@param height number
+---@param onPoint fun(point: table)
+---@return Frame chart
 function UI.CreateLineChart(parent, width, height, onPoint)
     local chart = CreateChart(parent, width, height)
     chart.lines = {}

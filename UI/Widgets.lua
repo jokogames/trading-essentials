@@ -1,6 +1,10 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
+---@alias TradingEssentials.Color number[] { r, g, b }
+
+---@class TradingEssentials.UI
 local UI = {}
 ns.UI = UI
 
@@ -48,6 +52,8 @@ UI.Colors = {
 }
 local Colors = UI.Colors
 
+---@param amount? number
+---@return TradingEssentials.Color?
 function UI.ColorForAmount(amount)
     if amount and amount > 0 then
         return Colors.gain
@@ -67,6 +73,10 @@ UI.PERIODS = {
 -- Tooltips ------------------------------------------------------------------
 
 -- Battle pet links are not accepted by SetHyperlink on an item tooltip.
+---@param owner Region
+---@param itemID? integer
+---@param link? string
+---@param name? string
 function UI.ShowItemTooltip(owner, itemID, link, name)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     if link and link:find("|Hitem:", 1, true) then
@@ -79,15 +89,21 @@ function UI.ShowItemTooltip(owner, itemID, link, name)
 end
 
 -- A label and its value, in the colours every tooltip of the addon uses.
+---@param tooltip GameTooltip
+---@param label string
+---@param value string
 function UI.AddValueLine(tooltip, label, value)
     tooltip:AddDoubleLine(label, value, 0.8, 0.8, 0.8, 1, 1, 1)
 end
 
+---@param label string
+---@param copper? number
 function UI.AddMoneyLine(label, copper)
     UI.AddValueLine(GameTooltip, label, ns.FormatExactMoney(copper))
 end
 
 -- Where the price an auction is undercut by comes from.
+---@param itemID integer
 function UI.AddOfferSourceLine(itemID)
     local offer = ns.Market.GetOffer(itemID)
     if offer and offer.source == "auctionator" then
@@ -105,6 +121,8 @@ local HOLDING_PLACES = {
 }
 
 -- Where a stock row's units are: one line per character, by name, then the warband bank.
+---@param tooltip GameTooltip
+---@param row table A row of Stockpile.GetRows.
 function UI.AddHoldingLines(tooltip, row)
     local keys = {}
     for key in pairs(row.characters) do
@@ -129,6 +147,9 @@ function UI.AddHoldingLines(tooltip, row)
     end
 end
 
+---@param frame Frame
+---@param title string
+---@param text? string
 function UI.AddHint(frame, title, text)
     frame:EnableMouse(true)
     frame:SetScript("OnEnter", function(self)
@@ -147,6 +168,8 @@ end
 -- Cards and tiles -----------------------------------------------------------
 
 -- A slightly raised surface with a hairline edge, to group what belongs together.
+---@param parent Frame
+---@return Frame card
 function UI.CreateCard(parent)
     local card = CreateFrame("Frame", nil, parent)
 
@@ -173,6 +196,10 @@ function UI.CreateCard(parent)
 end
 
 -- spec: { key, label, icon, hint? }. tile:SetValue(text, color?) and tile:SetNote(text).
+---@param parent Frame
+---@param spec { key: string, label: string, icon: number|string, hint?: string }
+---@param width number
+---@return Frame tile
 function UI.CreateTile(parent, spec, width)
     local tile = UI.CreateCard(parent)
     tile:SetSize(width, UI.TILE_HEIGHT)
@@ -224,6 +251,11 @@ end
 
 -- Places tiles in rows across the content, from the top of the parent, in the order
 -- of keys. Returns the height they take.
+---@param parent Frame
+---@param tiles table<string, Frame>
+---@param keys string[]
+---@param perRow integer
+---@return number height
 function UI.ArrangeTiles(parent, tiles, keys, perRow)
     local width = TileWidth(perRow)
     for index, key in ipairs(keys) do
@@ -240,6 +272,12 @@ end
 -- Lays tiles out in rows across the content, starting at the top of the parent.
 -- keys gives their order, the order of specs by default. Returns them by key, with
 -- the height they took.
+---@param parent Frame
+---@param specs { key: string, label: string, icon: number|string, hint?: string }[]
+---@param perRow integer
+---@param keys? string[]
+---@return table<string, Frame> tiles
+---@return number height
 function UI.CreateTiles(parent, specs, perRow, keys)
     local tiles = {}
     local defaultKeys = {}
@@ -256,6 +294,11 @@ end
 -- glyph option is a square button with a small drawing and its tooltip. onChange
 -- receives the selected value.
 -- group.Select(value) selects without notifying; group.SetActive(bool) greys it out.
+---@param parent Frame
+---@param options { value: any, label?: string, glyph?: "list"|"grid", tooltip?: string }[]
+---@param initial any
+---@param onChange fun(value: any)
+---@return Frame group
 function UI.CreateSegments(parent, options, initial, onChange)
     local group = CreateFrame("Frame", nil, parent)
     group:SetHeight(UI.CONTROL_HEIGHT)
@@ -334,6 +377,8 @@ end
 
 -- A small drawing centred on a button, made of plain rectangles so that it needs no
 -- texture: three lines for a list, four squares for a grid. Kept in button.Glyph.
+---@param button Button
+---@param glyph "list"|"grid"
 function UI.DrawGlyph(button, glyph)
     local function Mark(x, y, width, height)
         local mark = button:CreateTexture(nil, "ARTWORK")
@@ -356,6 +401,9 @@ function UI.DrawGlyph(button, glyph)
     end
 end
 
+---@param parent Frame
+---@param onChange fun(text: string)
+---@return EditBox box
 function UI.CreateSearchBox(parent, onChange)
     local box = CreateFrame("EditBox", nil, parent, "SearchBoxTemplate")
     box:SetSize(160, UI.CONTROL_HEIGHT)
@@ -367,6 +415,9 @@ function UI.CreateSearchBox(parent, onChange)
 end
 
 -- Case-insensitive, and an empty search matches everything.
+---@param name? string
+---@param search? string
+---@return boolean
 function UI.MatchesSearch(name, search)
     if not search or search == "" then
         return true
@@ -376,6 +427,9 @@ end
 
 -- Sortable table ------------------------------------------------------------
 
+---@class TradingEssentials.Table : Frame
+---@field rows table[]
+---@field Empty FontString Shown over an empty table.
 local TableMixin = {}
 
 function TableMixin:ApplySort()
@@ -418,6 +472,7 @@ function TableMixin:UpdateHeaders()
     end
 end
 
+---@param rows table[]
 function TableMixin:SetRows(rows)
     for index, row in ipairs(rows) do
         row.order = index
@@ -426,6 +481,8 @@ function TableMixin:SetRows(rows)
     self:ApplySort()
 end
 
+---@param key string
+---@param ascending boolean
 function TableMixin:SortBy(key, ascending)
     for _, column in ipairs(self.columns) do
         if column.key == key then
@@ -538,8 +595,11 @@ end
 -- is a small coloured square before the text, which always remains to name it.
 -- spec.sort = { key, ascending }; spec.onEnter and spec.onClick = fn(rowFrame, row);
 -- spec.isSelected = fn(row) marks the rows it answers true for.
+---@param parent Frame
+---@param spec { columns: table[], sort: { key: string, ascending: boolean }, onEnter?: fun(rowFrame: Button, row: table), onClick?: fun(rowFrame: Button, row: table), isSelected?: fun(row: table): boolean }
+---@return TradingEssentials.Table
 function UI.CreateTable(parent, spec)
-    local tbl = UI.CreateCard(parent)
+    local tbl = UI.CreateCard(parent) --[[@as TradingEssentials.Table]]
     for name, method in pairs(TableMixin) do
         tbl[name] = method
     end
@@ -624,6 +684,8 @@ end
 -- Item grid -----------------------------------------------------------------
 
 -- The count on a slot, as the bags show it: whole below 10,000, then shortened.
+---@param count? number
+---@return string
 function UI.FormatStackCount(count)
     if not count or count <= 1 then
         return ""
@@ -637,6 +699,9 @@ end
 
 -- How many slots a line of the grid holds in a card of this width, and the margin
 -- on their left that centres the line beside the scroll bar.
+---@param width number
+---@return integer stride
+---@return number margin
 function UI.GridStride(width)
     local room = width - SCROLLBAR_WIDTH - 2 * GRID_PADDING + SLOT_GAP
     local stride = math.max(1, math.floor(room / (SLOT_SIZE + SLOT_GAP)))
@@ -717,6 +782,9 @@ end
 -- A card of large item icons with a count in their bottom right corner, as in the bags.
 -- spec.width: the card's width; spec.count = fn(item) the number on the slot;
 -- spec.onEnter = fn(slot, item). grid:SetItems(items) shows them, in that order.
+---@param parent Frame
+---@param spec { width: number, count: (fun(item: table): number), onEnter?: fun(slot: Button, item: table) }
+---@return Frame grid
 function UI.CreateItemGrid(parent, spec)
     local grid = UI.CreateCard(parent)
     grid.count = spec.count

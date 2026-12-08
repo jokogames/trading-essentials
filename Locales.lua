@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- English strings are the keys, so enUS needs no file and a missing translation falls
 -- back to English. Each file in Locales\ loads only for its own language.

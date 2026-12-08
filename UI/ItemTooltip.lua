@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 -- Adds what the account holds of an item and what it sold for to the item's
@@ -160,10 +162,12 @@ ns.OnEvent("PLAYER_LOGIN", function()
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnItemTooltip)
 end)
 
+---@return boolean
 function UI.IsItemTooltipShown()
     return not ns.db.ui.hideItemTooltip
 end
 
+---@param shown boolean
 function UI.SetItemTooltipShown(shown)
     ns.db.ui.hideItemTooltip = not shown or nil
 end

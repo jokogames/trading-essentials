@@ -1,10 +1,12 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- The stock is every item the account holds, wherever it sits: bags, bank,
 -- warband bank, mail and live auctions. Bound items are counted apart, since they
 -- cannot be sold: they are left out of the stock's value and history, shown only
 -- when asked, and still count for what a craft needs. Banks can only be read while
 -- open, so their last known contents are kept between visits.
+---@class TradingEssentials.Stockpile
 local Stockpile = {}
 ns.Stockpile = Stockpile
 
@@ -42,6 +44,9 @@ end
 -- History -------------------------------------------------------------------
 
 -- Series only grow when a value changes, and keep one point per day at most.
+---@param series { day: integer, value: number }[]
+---@param day integer
+---@param value number
 function Stockpile.RecordPoint(series, day, value)
     local last = series[#series]
     if last and last.value == value then
@@ -91,6 +96,9 @@ end
 
 -- Change in total stock of an item over the last days, or nil when the addon was
 -- not running that long ago. An item with no record back then was simply not held.
+---@param itemID integer
+---@param days integer
+---@return number?
 function Stockpile.GetChange(itemID, days)
     local db = ns.db
     local target = ns.DayKey(time() - days * 86400)
@@ -194,6 +202,9 @@ local function CollectRows(characterKey, onlyItemID, includeBound)
 end
 
 -- The tradable stock, or with includeBound the bound items as well.
+---@param characterKey? string
+---@param includeBound? boolean
+---@return table[] rows
 function Stockpile.GetRows(characterKey, includeBound)
     local rows = {}
     for _, row in pairs(CollectRows(characterKey, nil, includeBound)) do
@@ -203,21 +214,28 @@ function Stockpile.GetRows(characterKey, includeBound)
 end
 
 -- The same row as GetRows for one item across the whole account, or nil when none is held.
+---@param itemID integer
+---@param includeBound? boolean
+---@return table?
 function Stockpile.GetItemRow(itemID, includeBound)
     return CollectRows(nil, itemID, includeBound)[itemID]
 end
 
 -- Whether the interface shows bound items: the Stock tab and the item tooltips.
+---@return boolean
 function Stockpile.IsBoundShown()
     return ns.db.ui.showBound == true
 end
 
+---@param shown boolean
 function Stockpile.SetBoundShown(shown)
     ns.db.ui.showBound = shown or nil
     ns.Publish("STOCK_CHANGED")
 end
 
 -- Money held on characters, plus the warband bank for the whole account.
+---@param characterKey? string
+---@return integer
 function Stockpile.GetGold(characterKey)
     local db = ns.db
     if characterKey then
@@ -230,6 +248,8 @@ function Stockpile.GetGold(characterKey)
     return total
 end
 
+---@param characterKey? string
+---@return number
 function Stockpile.GetValue(characterKey)
     local total = 0
     for _, row in ipairs(Stockpile.GetRows(characterKey)) do
@@ -274,6 +294,7 @@ local function RequestScan()
     ns.Debounce("stockScan", SCAN_DELAY_SECONDS, Scan)
 end
 
+---@param contents table<integer, integer> Quantity by item ID.
 function Stockpile.SetMailContents(contents)
     local character = ns.GetCharacter()
     character.stock.mail = contents
@@ -282,6 +303,8 @@ function Stockpile.SetMailContents(contents)
 end
 
 -- What was just bought waits in the mail, until the mailbox shows what it really holds.
+---@param itemID integer
+---@param quantity integer
 function Stockpile.AddToMail(itemID, quantity)
     local mail = ns.GetCharacter().stock.mail
     mail[itemID] = (mail[itemID] or 0) + quantity

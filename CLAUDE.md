@@ -83,4 +83,6 @@ suite on Lua 5.1; it deploys nothing. Releases go through CurseForge (docs/devel
 - 2026-12-08: luacheck (`.luacheckrc`, no warning) and StyLua (`stylua.toml`, whole code base
   formatted) set up, both checked in CI before the tests. The debug global `TradingEssentials` is gone
   (`/dump TradingEssentialsDB...` instead). `docs/` restored from the old history (it had been dropped
-  by the history rewrite) and brought up to date. LuaLS annotations are still missing.
+  by the history rewrite) and brought up to date.
+- 2026-12-08: LuaLS annotations on every exposed function and module (classes `TradingEssentials.*`,
+  WoW widget types from the WoW API annotations), `.luarc.json` for the editor; see docs/development.md.

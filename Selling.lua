@@ -1,9 +1,24 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- Selling from the bags in a few clicks: what can be listed, the price to propose
 -- from what is on sale now, and the listing itself. The game only accepts a listing
 -- from a click or a key press, so Post must never run from a timer or an event.
+---@class TradingEssentials.SellItem
+---@field key string
+---@field itemID integer
+---@field itemKey ItemKey
+---@field location ItemLocationMixin
+---@field count integer
+---@field qty integer
+---@field link string
+---@field name string
+---@field icon number|string
+---@field quality integer
+---@field isCommodity boolean
+
+---@class TradingEssentials.Selling
 local Selling = {}
 ns.Selling = Selling
 
@@ -73,34 +88,42 @@ Selling.PRICINGS = {
 
 -- Settings ---------------------------------------------------------------------------
 
+---@return integer
 function Selling.GetDefaultHours()
     return ns.db.ui.sellHours or DEFAULT_HOURS
 end
 
+---@param hours integer
 function Selling.SetDefaultHours(hours)
     ns.db.ui.sellHours = hours ~= DEFAULT_HOURS and hours or nil
 end
 
+---@return string
 function Selling.GetPricingKey()
     return ns.db.ui.sellPricing or Selling.PRICINGS[1].key
 end
 
+---@param key string
 function Selling.SetPricingKey(key)
     ns.db.ui.sellPricing = key ~= Selling.PRICINGS[1].key and key or nil
 end
 
+---@return boolean
 function Selling.IsAutoNextEnabled()
     return not ns.db.ui.noSellAutoNext
 end
 
+---@param enabled boolean
 function Selling.SetAutoNextEnabled(enabled)
     ns.db.ui.noSellAutoNext = not enabled or nil
 end
 
+---@return boolean
 function Selling.AreShortcutsEnabled()
     return not ns.db.ui.noSellShortcuts
 end
 
+---@param enabled boolean
 function Selling.SetShortcutsEnabled(enabled)
     ns.db.ui.noSellShortcuts = not enabled or nil
     ns.Publish("SELL_SHORTCUTS_CHANGED")
@@ -109,12 +132,17 @@ end
 -- Prices -----------------------------------------------------------------------------
 
 -- The game silently refuses a price with copper in it, or under one silver.
+---@param price number
+---@return integer
 function Selling.NormalizePrice(price)
     return math.max(COPPER_PER_SILVER, math.ceil(price / COPPER_PER_SILVER) * COPPER_PER_SILVER)
 end
 
 -- The price to propose against the lowest one on sale. One's own lowest price needs
 -- no undercutting.
+---@param lowest integer
+---@param isOwnLowest? boolean
+---@return integer
 function Selling.ProposePrice(lowest, isOwnLowest)
     if isOwnLowest then
         return Selling.NormalizePrice(lowest)
@@ -129,6 +157,10 @@ end
 
 -- Why a price deserves a second look, or nil. floor: the price under which a commodity
 -- looks like a mistake, when known.
+---@param item TradingEssentials.SellItem
+---@param unitPrice integer
+---@param floor? number
+---@return string?
 function Selling.GetPriceWarning(item, unitPrice, floor)
     local vendorPrice = select(SELL_PRICE_RETURN, C_Item.GetItemInfo(item.link))
     if vendorPrice and vendorPrice > 0 and unitPrice * AFTER_CUT < vendorPrice then
@@ -183,6 +215,7 @@ end
 
 -- What the bags hold that can be listed, one entry per kind of item, as
 -- { key, itemID, itemKey, location, count, qty, link, name, icon, quality, isCommodity }.
+---@return TradingEssentials.SellItem[]
 function Selling.GetBagItems()
     local items, byKey = {}, {}
     for _, bagID in ipairs(ns.Stockpile.BAG_IDS) do
@@ -230,6 +263,8 @@ local search = nil
 
 -- onResult(lowest, isOwnLowest, floor) comes once the auction house answered, with a
 -- nil lowest when nothing is on sale.
+---@param item TradingEssentials.SellItem
+---@param onResult fun(lowest?: integer, isOwnLowest?: boolean, floor?: number)
 function Selling.Search(item, onResult)
     search = { item = item, onResult = onResult }
     ns.Market.SendQuery(function()
@@ -301,10 +336,16 @@ end)
 
 -- Listing ----------------------------------------------------------------------------
 
+---@param item TradingEssentials.SellItem
+---@return integer
 function Selling.GetPostLimit(item)
     return math.min(C_AuctionHouse.GetAvailablePostCount(item.location), item.count)
 end
 
+---@param item TradingEssentials.SellItem
+---@param quantity integer
+---@param hours integer
+---@return integer
 function Selling.GetDeposit(item, quantity, hours)
     local duration = DURATION_BY_HOURS[hours]
     local deposit
@@ -348,6 +389,11 @@ function Selling.StopMultisell()
 end
 
 -- Whether the game would take this listing right now.
+---@param item TradingEssentials.SellItem
+---@param quantity integer
+---@param unitPrice integer
+---@param hours integer
+---@return boolean
 function Selling.CanPost(item, quantity, unitPrice, hours)
     return not multisell
         and C_AuctionHouse.IsThrottledMessageSystemReady()
@@ -363,6 +409,10 @@ end
 
 -- When the game wants the listing confirmed, its own dialog reads it back from its
 -- sell frames, which are not the ones in use here.
+---@param item TradingEssentials.SellItem
+---@param quantity integer
+---@param unitPrice integer
+---@param hours integer
 function Selling.Post(item, quantity, unitPrice, hours)
     local duration = DURATION_BY_HOURS[hours]
     if item.isCommodity then

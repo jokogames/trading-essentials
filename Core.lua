@@ -1,4 +1,11 @@
-local addonName, ns = ...
+local addonName = ...
+-- The addon's namespace, shared by all its files; each one adds its module to it.
+---@class TradingEssentials
+---@field db table The saved variables, TradingEssentialsDB.
+---@field playerKey? string The logged-in character, as "Name-Realm".
+---@field L table<string, string> Translations, English being the key.
+---@field Translation? table<string, string> The active language's strings, before Locales.lua.
+local ns = select(2, ...)
 local L = ns.L
 
 -- The addon's own icon, made from art/icon.png (see docs/development.md).
@@ -9,6 +16,8 @@ ns.ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\Icon"
 local eventFrame = CreateFrame("Frame")
 local eventHandlers = {}
 
+---@param event string
+---@param handler fun(...: any)
 function ns.OnEvent(event, handler)
     local handlers = eventHandlers[event]
     if not handlers then
@@ -29,11 +38,14 @@ end)
 
 local subscribers = {}
 
+---@param message string
+---@param handler fun()
 function ns.Subscribe(message, handler)
     subscribers[message] = subscribers[message] or {}
     table.insert(subscribers[message], handler)
 end
 
+---@param message string
 function ns.Publish(message)
     for _, handler in ipairs(subscribers[message] or {}) do
         handler()
@@ -43,6 +55,9 @@ end
 local debounced = {}
 
 -- Runs fn once after delay, however many times it is requested in between.
+---@param key string
+---@param delay number Seconds.
+---@param fn fun()
 function ns.Debounce(key, delay, fn)
     if debounced[key] then
         return
@@ -89,6 +104,8 @@ local function InitDB()
     ns.db = db
 end
 
+---@param key? string Character key ("Name-Realm"); the logged-in character by default.
+---@return table character
 function ns.GetCharacter(key)
     key = key or ns.playerKey
     local character = ns.db.characters[key]
@@ -113,6 +130,10 @@ end)
 -- Item details --------------------------------------------------------------
 
 -- Details are kept so that alts' items still display when not in the client cache.
+---@param itemID? integer
+---@param name? string
+---@param quality? integer
+---@param icon? number|string
 function ns.RememberItem(itemID, name, quality, icon)
     if not itemID then
         return
@@ -130,6 +151,10 @@ function ns.RememberItem(itemID, name, quality, icon)
     end
 end
 
+---@param itemID? integer
+---@return string? name
+---@return integer? quality
+---@return number|string? icon
 function ns.GetItemDetails(itemID)
     local info = itemID and ns.db.items[itemID]
     if info and info.name then
@@ -141,6 +166,8 @@ function ns.GetItemDetails(itemID)
 end
 
 -- Sale mails only carry the item's name.
+---@param name? string
+---@return integer? itemID
 function ns.LookupItemID(name)
     if not name then
         return nil
@@ -158,6 +185,8 @@ local function CoinString(amount, isNegative)
 end
 
 -- To the copper, where an amount has to be checked against an invoice.
+---@param copper? number
+---@return string
 function ns.FormatExactMoney(copper)
     if not copper then
         return "-"
@@ -166,6 +195,8 @@ function ns.FormatExactMoney(copper)
 end
 
 -- Compact, for tables and tiles: the small coins are noise beside larger amounts.
+---@param copper? number
+---@return string
 function ns.FormatMoney(copper)
     if not copper then
         return "-"
@@ -179,6 +210,8 @@ function ns.FormatMoney(copper)
     return CoinString(amount, copper < 0)
 end
 
+---@param copper? number
+---@return string
 function ns.FormatSignedMoney(copper)
     if copper and copper > 0 then
         return "+" .. ns.FormatMoney(copper)
@@ -186,6 +219,8 @@ function ns.FormatSignedMoney(copper)
     return ns.FormatMoney(copper)
 end
 
+---@param count? number
+---@return string
 function ns.FormatCount(count)
     if not count or count == 0 then
         return "-"
@@ -194,14 +229,20 @@ function ns.FormatCount(count)
 end
 
 -- The order of day and month comes from the language.
+---@param t integer
+---@return string
 function ns.FormatDay(t)
     return date(L["%m/%d"], t)
 end
 
+---@param t? integer
+---@return string
 function ns.FormatDate(t)
     return t and date(L["%m/%d"] .. " %H:%M", t) or L["never"]
 end
 
+---@param seconds number
+---@return string
 function ns.FormatDuration(seconds)
     if seconds >= 86400 then
         return L["%d d"]:format(math.floor(seconds / 86400))
@@ -211,6 +252,9 @@ function ns.FormatDuration(seconds)
     return L["%d min"]:format(math.max(1, math.floor(seconds / 60)))
 end
 
+---@param ratio? number
+---@param signed? boolean
+---@return string
 function ns.FormatPercent(ratio, signed)
     if not ratio then
         return "-"
@@ -218,11 +262,15 @@ function ns.FormatPercent(ratio, signed)
     return (signed and "%+.1f%%" or "%.1f%%"):format(ratio * 100)
 end
 
+---@param key? string
+---@return string
 function ns.CharacterName(key)
     return key and key:match("^[^-]+") or ""
 end
 
 -- The name alone, in its class colour when the class is known.
+---@param key string
+---@return string
 function ns.ColoredCharacterName(key)
     local name = ns.CharacterName(key)
     local character = key and ns.db.characters[key]
@@ -238,11 +286,15 @@ function ns.ColoredCharacterName(key)
     )
 end
 
+---@param t integer
+---@return integer day As YYYYMMDD.
 function ns.DayKey(t)
-    return tonumber(date("%Y%m%d", t))
+    return tonumber(date("%Y%m%d", t)) --[[@as integer]]
 end
 
 -- Noon on that day, safely away from clock changes.
+---@param day integer As YYYYMMDD.
+---@return integer
 function ns.DayKeyToTime(day)
     return time({
         year = math.floor(day / 10000),
@@ -252,6 +304,7 @@ function ns.DayKeyToTime(day)
     })
 end
 
+---@param message string
 function ns.Print(message)
     print("|cffffd200Trading Essentials|r: " .. message)
 end
@@ -295,6 +348,7 @@ SlashCmdList.TRADINGESSENTIALS = function(message)
 end
 
 -- Named by AddonCompartmentFunc in the TOC.
+---@param mouseButton string
 function TradingEssentials_OnAddonCompartmentClick(_, mouseButton)
     if mouseButton == "RightButton" then
         ns.UI.OpenSettings()

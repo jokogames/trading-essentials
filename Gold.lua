@@ -1,10 +1,12 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- Gold is recorded per holder: each character, plus the warband bank. Totals are
 -- summed from those histories when needed, so any combination can be shown.
 --
 -- Before it was first seen, a holder counts at the amount it had then. Otherwise
 -- logging in on an alt for the first time would look like a huge gain.
+---@class TradingEssentials.Gold
 local Gold = {}
 ns.Gold = Gold
 
@@ -127,6 +129,8 @@ local function BuildDays(holders, start)
 end
 
 -- options: as GetHolders, plus days (nil or 0 for all time).
+---@param options? { char?: string, holders?: "all"|"characters"|"warband", days?: integer }
+---@return table result { points, current, change, ... }
 function Gold.Analyze(options)
     local holders = GetHolders(options)
     local result = { points = {}, current = 0, change = 0 }
@@ -175,6 +179,9 @@ end
 
 -- Shortens a long series for drawing. Each point closes a stretch of days, so the
 -- last one is always today and the changes still add up.
+---@param points table[]
+---@param maxPoints integer
+---@return table[]
 function Gold.Downsample(points, maxPoints)
     if #points <= maxPoints then
         return points
@@ -202,6 +209,8 @@ function Gold.Downsample(points, maxPoints)
 end
 
 -- One row per holder in the selection: what it holds, its share, its change.
+---@param options? { char?: string, holders?: "all"|"characters"|"warband" }
+---@return table[] rows
 function Gold.GetBreakdown(options)
     local holders = GetHolders(options)
     if #holders == 0 then

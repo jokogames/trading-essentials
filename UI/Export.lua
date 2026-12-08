@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 -- The history as CSV, selected in a box, to copy into a spreadsheet: the game gives

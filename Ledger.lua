@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- The ledger is the account-wide history of auction activity. Entry fields:
 --   kind     "post" | "sold" | "bought" | "expired" | "cancel"
@@ -10,11 +11,29 @@ local _, ns = ...
 --   unit     post: listed unit price
 --   cost     cancel: cost of cancelling
 --   other    sold: buyer; bought: seller
+---@class TradingEssentials.LedgerEntry
+---@field kind "post"|"sold"|"bought"|"expired"|"cancel"
+---@field t? integer Set by Ledger.Add when missing.
+---@field char? string Set by Ledger.Add when missing.
+---@field itemID? integer
+---@field name? string
+---@field link? string
+---@field qty? integer
+---@field gross? integer
+---@field cut? integer
+---@field deposit? integer
+---@field unit? integer
+---@field cost? integer
+---@field other? string
+
+---@class TradingEssentials.Ledger
 local Ledger = {}
 ns.Ledger = Ledger
 
 local MAX_ENTRIES = 20000
 
+---@param entry TradingEssentials.LedgerEntry
+---@return TradingEssentials.LedgerEntry
 function Ledger.Add(entry)
     entry.t = entry.t or time()
     entry.char = entry.char or ns.playerKey
@@ -23,6 +42,8 @@ function Ledger.Add(entry)
     return entry
 end
 
+---@param entry TradingEssentials.LedgerEntry
+---@return boolean removed
 function Ledger.Remove(entry)
     local ledger = ns.db.ledger
     for i = #ledger, 1, -1 do
@@ -37,6 +58,8 @@ end
 
 -- The price of one unit: listed for a listing, paid or received for a purchase or a
 -- sale, before any fee. Nil when unknown.
+---@param entry TradingEssentials.LedgerEntry
+---@return number?
 function Ledger.UnitPrice(entry)
     if entry.kind == "sold" or entry.kind == "bought" then
         return entry.gross and entry.gross / (entry.qty or 1)
@@ -46,11 +69,15 @@ end
 
 -- A purchase whose mail invoice could not be read: what it cost is not known, and
 -- it counts as nothing in the totals.
+---@param entry TradingEssentials.LedgerEntry
+---@return boolean
 function Ledger.IsPriceUnknown(entry)
     return entry.kind == "bought" and entry.gross == nil
 end
 
 -- What an entry did to the account's money, or nil when unknown.
+---@param entry TradingEssentials.LedgerEntry
+---@return integer?
 function Ledger.Amount(entry)
     if Ledger.IsPriceUnknown(entry) then
         return nil
@@ -75,6 +102,7 @@ local function CsvField(value)
 end
 
 -- The whole history, oldest first, with a header line.
+---@return string
 function Ledger.ToCSV()
     local entries = {}
     for _, entry in ipairs(ns.db.ledger) do

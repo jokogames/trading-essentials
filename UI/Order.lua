@@ -1,4 +1,6 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 -- Sections the player can put in an order of their own, from the settings: the
@@ -18,6 +20,10 @@ end
 
 -- items: { key, label } in the default order. Returns the array, which the owner
 -- may still add items to.
+---@param kind string
+---@param title string
+---@param items? { key: string, label: string }[]
+---@return { key: string, label: string }[]
 function UI.RegisterOrder(kind, title, items)
     local list = { kind = kind, title = title, items = items or {} }
     table.insert(lists, list)
@@ -25,10 +31,14 @@ function UI.RegisterOrder(kind, title, items)
 end
 
 -- Every list, in the order they were registered: { kind, title, items }.
+---@return { kind: string, title: string, items: { key: string, label: string }[] }[]
 function UI.GetOrderLists()
     return lists
 end
 
+---@param kind string
+---@param key string
+---@return string?
 function UI.GetOrderLabel(kind, key)
     for _, item in ipairs(FindList(kind).items) do
         if item.key == key then
@@ -39,6 +49,8 @@ end
 
 -- The keys of a list in the player's order. A key no longer known is dropped, and
 -- one missing from the saved order keeps its default rank among the others.
+---@param kind string
+---@return string[]
 function UI.GetOrder(kind)
     local list = FindList(kind)
     local known = {}
@@ -72,6 +84,8 @@ local function IsDefault(kind, keys)
 end
 
 -- keys: the whole list in its new order, or nil for the default one.
+---@param kind string
+---@param keys? string[]
 function UI.SetOrder(kind, keys)
     local orders = ns.db.ui.order or {}
     if keys and not IsDefault(kind, keys) then
@@ -88,6 +102,10 @@ function UI.SetOrder(kind, keys)
 end
 
 -- Moves an item one rank up (-1) or down (+1). Returns whether it moved.
+---@param kind string
+---@param key string
+---@param offset -1|1
+---@return boolean moved
 function UI.MoveInOrder(kind, key, offset)
     local keys = UI.GetOrder(kind)
     for index, candidate in ipairs(keys) do

@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- What each character can craft from the stock, and what it would earn at the auction
 -- house. The game only lists a profession's recipes while its window is open, so the
@@ -7,6 +8,24 @@ local _, ns = ...
 -- A craft costs its components at their auction house price, even those already held:
 -- selling them as they are is what crafting gives up. It brings the least quantity it is
 -- sure to make, at the base quality, once the auction house took its cut.
+---@class TradingEssentials.CraftRow
+---@field recipeID integer
+---@field name string
+---@field itemID integer
+---@field outputQuantity integer
+---@field crafters string[]
+---@field possible integer
+---@field components { itemID: integer, held: integer, quantity: integer }[]
+---@field missing table[]
+---@field missingCost? integer
+---@field holdsSome boolean
+---@field cost? number
+---@field sale? number
+---@field gain? number
+---@field margin? number
+---@field totalGain? number
+
+---@class TradingEssentials.Crafting
 local Crafting = {}
 ns.Crafting = Crafting
 
@@ -95,6 +114,8 @@ ns.OnEvent("TRADE_SKILL_LIST_UPDATE", RequestRead)
 ns.OnEvent("NEW_RECIPE_LEARNED", RequestRead)
 
 -- Whether any character's professions were read yet.
+---@param characterKey? string
+---@return boolean
 function Crafting.HasRecipes(characterKey)
     for key, character in pairs(ns.db.characters) do
         if (not characterKey or key == characterKey) and character.professions and next(character.professions) then
@@ -163,6 +184,8 @@ end
 -- { recipeID, name, itemID, outputQuantity, slots, crafter, crafters, possible, components
 --   ({ itemID, held, quantity } per slot), missing, missingCost, holdsSome, cost, sale, gain,
 --   margin, totalGain }.
+---@param characterKey? string
+---@return TradingEssentials.CraftRow[]
 function Crafting.GetRows(characterKey)
     local stockRows = {}
     for _, row in ipairs(ns.Stockpile.GetRows(nil, true)) do
@@ -216,6 +239,9 @@ end
 
 -- Whether a row is shown under a filter: "ready" can be crafted now, "short" lacks some
 -- of its components but holds others, "all" is every recipe.
+---@param row TradingEssentials.CraftRow
+---@param filter "ready"|"short"|"all"
+---@return boolean
 function Crafting.MatchesFilter(row, filter)
     if filter == "ready" then
         return row.possible > 0
@@ -226,14 +252,18 @@ function Crafting.MatchesFilter(row, filter)
 end
 
 -- A craft that earns something. One with no known gain is not, until a price is known.
+---@param row TradingEssentials.CraftRow
+---@return boolean
 function Crafting.IsProfitable(row)
     return row.gain ~= nil and row.gain > 0
 end
 
+---@return boolean
 function Crafting.IsUnprofitableShown()
     return ns.db.ui.showUnprofitable == true
 end
 
+---@param shown boolean
 function Crafting.SetUnprofitableShown(shown)
     ns.db.ui.showUnprofitable = shown or nil
     ns.Publish("CRAFTS_CHANGED")

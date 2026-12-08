@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- What each item really earns and how well it sells, deduced from the ledger, the
@@ -7,6 +8,7 @@ local L = ns.L
 --   less what the units sold cost, bought on the auction house or crafted;
 -- - how much of what was listed sold, and how long a sale took after its listing;
 -- - and from all that, a word of advice.
+---@class TradingEssentials.Profit
 local Profit = {}
 ns.Profit = Profit
 
@@ -125,6 +127,8 @@ end
 -- soldQty, proceeds, feesLost, unitCost, costSource ("bought" or "crafted", nil when
 -- neither, the units then counting as free), profit, unitProfit, sellThrough,
 -- timeToSell (seconds, nil when unknown), advice (a key of Profit.ADVICE, or nil) }.
+---@param options? { since?: integer, char?: string }
+---@return table<string, table> items
 function Profit.Analyze(options)
     options = options or {}
     local listings = ListingTimes()
@@ -183,6 +187,8 @@ function Profit.Analyze(options)
 end
 
 -- The sum of the items' profits.
+---@param items table<string, table>
+---@return integer
 function Profit.Total(items)
     local total = 0
     for _, item in pairs(items) do
@@ -205,6 +211,8 @@ ns.OnEvent("TRACKED_RECIPE_UPDATE", function()
     recent = nil
 end)
 
+---@param itemID integer
+---@return table?
 function Profit.GetRecent(itemID)
     recent = recent or Profit.Analyze({ since = time() - TOOLTIP_DAYS * SECONDS_PER_DAY })
     return recent[itemID]

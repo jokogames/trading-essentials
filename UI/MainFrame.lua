@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 local WIDTH, HEIGHT = 960, 640
@@ -27,6 +29,7 @@ local selectedCharacter = nil
 local ownFrames = {}
 
 -- tab: { key, title, Build = fn(pane, toolbar), Refresh = fn() }
+---@param tab { key: string, title: string, Build: fun(pane: Frame, toolbar: Frame), Refresh: fun() }
 function UI.RegisterTab(tab)
     table.insert(tabs, tab)
     table.insert(tabOrder, { key = tab.key, label = tab.title })
@@ -57,15 +60,19 @@ local function TabIndex(key)
     end
 end
 
+---@return string? characterKey Nil for the whole account.
 function UI.GetCharacterFilter()
     return selectedCharacter
 end
 
+---@param ownFrame Frame
 function UI.AddOwnFrame(ownFrame)
     ownFrames[ownFrame] = true
 end
 
 -- Whether a frame is part of Trading Essentials's own windows, such as one of its table rows.
+---@param object? Region
+---@return boolean
 function UI.IsOwnFrame(object)
     while object do
         if ownFrames[object] then
@@ -129,10 +136,12 @@ end
 
 -- The window follows the game's UI scale unless it has a scale of its own, which
 -- then replaces the game's: the window keeps its size when the game's scale changes.
+---@return number?
 function UI.GetWindowScale()
     return ns.db.ui.scale
 end
 
+---@return number
 function UI.GetGameScale()
     return UIParent:GetEffectiveScale()
 end
@@ -163,6 +172,7 @@ end
 
 -- scale: the window's scale on screen, as the game's UI scale counts it, or nil
 -- to follow the game's.
+---@param scale? number
 function UI.SetWindowScale(scale)
     ns.db.ui.scale = scale
     ApplyScale()
@@ -270,6 +280,7 @@ function UI.Toggle()
     frame:SetShown(not frame:IsShown())
 end
 
+---@param tabKey? string
 function UI.Open(tabKey)
     if FindTab(tabKey) then
         selectedKey = tabKey

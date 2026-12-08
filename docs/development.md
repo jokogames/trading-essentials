@@ -26,6 +26,12 @@ stylua --check .    # what CI runs
 
 On Windows, `winget install JohnnyMorganz.StyLua` installs StyLua; luacheck ships as a standalone `luacheck.exe` in its GitHub releases.
 
+## Annotations
+
+What the addon exposes carries [LuaLS](https://luals.github.io/) annotations: each module of the namespace is a class (`TradingEssentials.Ledger`, `TradingEssentials.UI`...), its functions have `---@param` and `---@return`, and the records they pass around have their own classes (`TradingEssentials.LedgerEntry`, `TradingEssentials.SellItem`, `TradingEssentials.CraftRow`...). Every file opens with `---@class TradingEssentials` on `local ns = select(2, ...)`, so the namespace is one type across files.
+
+Frames use the game's widget types (`Frame`, `Button`, `EditBox`, `GameTooltip`, `ItemKey`...), which come from the WoW API annotations (the "WoW API" extension for VS Code, or its `Annotations` folder as a LuaLS library). `.luarc.json` sets Lua 5.1 and the game globals for the editor. LuaLS is a help while editing, not a check: luacheck and the tests are.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs only when a version tag (`v*`) is pushed: luacheck, the StyLua check, then the test suite. Nothing runs on branch pushes or pull requests. It is the only check: the addon itself only runs in the game client, so there is nothing to deploy from CI. Releases go through CurseForge, below.
@@ -74,7 +80,7 @@ The tag name becomes the addon's version. A tag containing `alpha` or `beta` pub
 | `tests/` | Fake client and tests |
 | `docs/` | This documentation |
 | `.github/workflows/` | Continuous integration |
-| `.luacheckrc`, `stylua.toml` | Lint and format settings |
+| `.luacheckrc`, `stylua.toml`, `.luarc.json` | Lint, format and editor (LuaLS) settings |
 | `install.ps1`, `.pkgmeta` | Local install and CurseForge package |
 
 ## The icon

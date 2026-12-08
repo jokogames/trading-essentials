@@ -1,4 +1,5 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- A shopping list from the tracked recipes: their components, less what is already
@@ -7,6 +8,26 @@ local L = ns.L
 --
 -- Buying takes two steps, which the game requires from a click or a key press: asking
 -- for the exact price of a quantity, then confirming it.
+---@class TradingEssentials.ShoppingRecipe
+---@field key string
+---@field recipeID integer
+---@field isRecraft boolean
+---@field name string
+---@field icon number|string
+---@field outputItemID? integer
+---@field outputQuantity integer
+---@field crafts integer
+---@field slots table[]
+
+---@class TradingEssentials.Quote
+---@field lowest? integer
+---@field average? number
+---@field total? integer
+---@field bought integer
+---@field onSale integer
+---@field goodQuantity integer
+
+---@class TradingEssentials.Shopping
 local Shopping = {}
 ns.Shopping = Shopping
 
@@ -37,25 +58,31 @@ Shopping.QUALITIES = {
 
 -- Settings ---------------------------------------------------------------------------
 
+---@return string
 function Shopping.GetStockScopeKey()
     return ns.db.ui.shoppingStock or Shopping.STOCK_SCOPES[1].key
 end
 
+---@param key string
 function Shopping.SetStockScopeKey(key)
     ns.db.ui.shoppingStock = key ~= Shopping.STOCK_SCOPES[1].key and key or nil
     ns.Publish("SHOPPING_CHANGED")
 end
 
+---@return string
 function Shopping.GetQualityKey()
     return ns.db.ui.shoppingQuality or Shopping.QUALITIES[1].key
 end
 
+---@param key string
 function Shopping.SetQualityKey(key)
     ns.db.ui.shoppingQuality = key ~= Shopping.QUALITIES[1].key and key or nil
     ns.Publish("SHOPPING_CHANGED")
 end
 
 -- How many times to craft each recipe, one by default. Zero leaves it off the list.
+---@param key string
+---@return integer
 function Shopping.GetCrafts(key)
     local crafts = ns.db.ui.shoppingCrafts
     return crafts and crafts[key] or 1
@@ -67,6 +94,8 @@ local function StoreCrafts(key, count)
     ns.db.ui.shoppingCrafts = next(crafts) and crafts or nil
 end
 
+---@param key string
+---@param count integer
 function Shopping.SetCrafts(key, count)
     StoreCrafts(key, math.max(0, math.min(MAX_CRAFTS, math.floor(count))))
     ns.Publish("SHOPPING_CHANGED")
@@ -111,6 +140,7 @@ local function ReadRecipe(recipeID, isRecraft)
 end
 
 -- The tracked recipes, as { key, name, icon, outputItemID, outputQuantity, crafts, slots }.
+---@return TradingEssentials.ShoppingRecipe[]
 function Shopping.GetRecipes()
     local recipes = {}
     for _, isRecraft in ipairs({ false, true }) do
@@ -160,6 +190,10 @@ local function IsBound(itemID)
 end
 
 -- What a craft is worth once sold, less its components, or nil without the prices.
+---@param recipe TradingEssentials.ShoppingRecipe
+---@return number? cost
+---@return number? value
+---@return number? gain
 function Shopping.GetEconomics(recipe)
     local cost = 0
     for _, slot in ipairs(recipe.slots) do
@@ -243,12 +277,17 @@ end
 
 -- What a unit of an item costs to craft with the tracked recipes, from
 -- Shopping.GetRecipes(), or nil.
+---@param itemID integer
+---@param recipes TradingEssentials.ShoppingRecipe[]
+---@return number?
 function Shopping.GetCraftCost(itemID, recipes)
     return CraftUnitCost({ itemID }, recipes)
 end
 
 -- One row per component, as { key, itemID, name, need, held, produced, have, buy, unit,
 -- cost, craftUnit, recipes }. Stacks of every quality of a component count towards it.
+---@param recipes TradingEssentials.ShoppingRecipe[]
+---@return table[] rows
 function Shopping.GetList(recipes)
     local rows, byKey = {}, {}
     for _, recipe in ipairs(recipes) do
@@ -288,6 +327,9 @@ function Shopping.GetList(recipes)
 end
 
 -- What the list costs at the known prices, and how many rows have none.
+---@param rows table[]
+---@return number total
+---@return integer unpriced
 function Shopping.GetTotal(rows)
     local total, unpriced = 0, 0
     for _, row in ipairs(rows) do
@@ -304,6 +346,9 @@ end
 
 -- How many crafts make up a week of recent sales, beyond what is already in stock, or
 -- nil for an item that did not sell lately, or for a recraft, which restocks nothing.
+---@param recipe TradingEssentials.ShoppingRecipe
+---@param sold table<integer, integer> Units sold by item ID.
+---@return integer?
 function Shopping.SuggestCrafts(recipe, sold)
     local units = not recipe.isRecraft and recipe.outputItemID and sold[recipe.outputItemID]
     if not units then
@@ -314,11 +359,14 @@ function Shopping.SuggestCrafts(recipe, sold)
     return math.max(0, math.ceil(missing / recipe.outputQuantity))
 end
 
+---@return table<integer, integer>
 function Shopping.GetRecentSales()
     return ns.Stats.GetSoldQuantities(time() - SALES_DAYS * SECONDS_PER_DAY)
 end
 
 -- Sets the crafts of the recipes that have recent sales. Returns how many it set.
+---@param recipes TradingEssentials.ShoppingRecipe[]
+---@return integer applied
 function Shopping.ApplySalesSuggestions(recipes)
     local sold = Shopping.GetRecentSales()
     local applied = 0
@@ -341,6 +389,8 @@ local search = nil
 
 -- onResult(isCommodity, itemKey) comes once the auction house answered, with the key
 -- the results of an item sold by the unit are read with.
+---@param itemID integer
+---@param onResult fun(isCommodity: boolean, itemKey?: ItemKey)
 function Shopping.Search(itemID, onResult)
     search = { itemID = itemID, onResult = onResult }
     ns.Market.SendQuery(function()
@@ -374,6 +424,9 @@ end)
 
 -- What a quantity would cost from the latest answer, the cheapest auctions first, as
 -- { lowest, average, total, bought, onSale, goodQuantity }.
+---@param itemID integer
+---@param quantity integer
+---@return TradingEssentials.Quote
 function Shopping.GetQuote(itemID, quantity)
     local quote = { total = 0, bought = 0, onSale = 0, goodQuantity = 0 }
     for index = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
@@ -396,6 +449,9 @@ function Shopping.GetQuote(itemID, quantity)
 end
 
 -- Why a unit price deserves a second look against the item's usual price, or nil.
+---@param itemID integer
+---@param unitPrice number
+---@return string?
 function Shopping.GetUsualPriceWarning(itemID, unitPrice)
     local usual = ns.Market.GetUsualPrice(itemID)
     if usual and unitPrice > usual * USUAL_PRICE_RATIO then
@@ -404,6 +460,9 @@ function Shopping.GetUsualPriceWarning(itemID, unitPrice)
 end
 
 -- Why a quantity deserves a second look, or nil.
+---@param quote TradingEssentials.Quote
+---@param itemID integer
+---@return string?
 function Shopping.GetQuoteWarning(quote, itemID)
     if quote.average and quote.average > quote.lowest * PRICE_CLIMB_RATIO then
         return L["The price climbs with the quantity"]
@@ -412,6 +471,8 @@ function Shopping.GetQuoteWarning(quote, itemID)
 end
 
 -- An item sold by the unit: the cheapest auction with a buyout, one's own aside.
+---@param itemKey ItemKey
+---@return table? auction
 function Shopping.GetCheapestAuction(itemKey)
     local cheapest = nil
     for index = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
@@ -433,6 +494,10 @@ end
 local purchase = nil
 
 -- onPriced(total) comes with the exact price, onDone(succeeded) when it is over.
+---@param itemID integer
+---@param quantity integer
+---@param onPriced fun(total: integer)
+---@param onDone fun(succeeded: boolean)
 function Shopping.StartPurchase(itemID, quantity, onPriced, onDone)
     purchase = { itemID = itemID, quantity = quantity, onPriced = onPriced, onDone = onDone }
     C_AuctionHouse.StartCommoditiesPurchase(itemID, quantity)
@@ -456,6 +521,9 @@ function Shopping.CancelPurchase()
 end
 
 -- Buys one auction of an item sold by the unit, at its buyout. onDone(succeeded).
+---@param itemID integer
+---@param auction table
+---@param onDone fun(succeeded: boolean)
 function Shopping.BuyAuction(itemID, auction, onDone)
     auctionPurchase = { auctionID = auction.auctionID, itemID = itemID, quantity = auction.quantity, onDone = onDone }
     C_AuctionHouse.PlaceBid(auction.auctionID, auction.buyoutAmount)

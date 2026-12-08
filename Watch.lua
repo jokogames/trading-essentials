@@ -1,9 +1,16 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
 
 -- Items watched for a price: a target to buy at or below, to sell at or above, or
 -- both. Each auction house scan checks them and says in the chat which ones hit
 -- their target.
+---@class TradingEssentials.WatchedItem
+---@field below? integer
+---@field above? integer
+---@field link? string
+
+---@class TradingEssentials.Watch
 local Watch = {}
 ns.Watch = Watch
 
@@ -12,6 +19,8 @@ local COPPER_PER_GOLD = 10000
 
 -- Amounts as players write them: 12g50s25c, 50s, 75c, or a number of gold such as
 -- 12 or 12.5. The letters stay English in every language, like the commands.
+---@param text? string
+---@return integer? copper
 function Watch.ParseMoney(text)
     text = text and text:lower()
     if not text or text == "" then
@@ -86,11 +95,17 @@ local function TargetParts(watched)
 end
 
 -- { below, above, link } for a watched item, or nil.
+---@param itemID? integer
+---@return TradingEssentials.WatchedItem?
 function Watch.Get(itemID)
     return itemID and ns.db.watch[itemID]
 end
 
 -- direction: "below" or "above". A nil price removes that target.
+---@param itemID integer
+---@param direction "below"|"above"
+---@param price? integer
+---@param link? string
 function Watch.Set(itemID, direction, price, link)
     local watched = ns.db.watch[itemID] or {}
     watched[direction] = price
@@ -102,12 +117,14 @@ function Watch.Set(itemID, direction, price, link)
     ns.Publish("WATCH_CHANGED")
 end
 
+---@param itemID integer
 function Watch.Remove(itemID)
     ns.db.watch[itemID] = nil
     ns.Publish("WATCH_CHANGED")
 end
 
 -- Every watched item, as { itemID, below, above, link }.
+---@return (TradingEssentials.WatchedItem|{ itemID: integer })[]
 function Watch.GetAll()
     local items = {}
     for itemID, watched in pairs(ns.db.watch) do
@@ -144,6 +161,7 @@ local function List()
 end
 
 -- /tradingessentials watch [item [below|above] price]
+---@param text string
 function Watch.Command(text)
     text = text:match("^%s*(.-)%s*$")
     if text == "" then
@@ -180,6 +198,7 @@ function Watch.Command(text)
 end
 
 -- /tradingessentials unwatch item
+---@param text string
 function Watch.UnwatchCommand(text)
     local itemID, _, rest = ReadItem(text:match("^%s*(.-)%s*$"))
     itemID = itemID or ns.LookupItemID(rest)

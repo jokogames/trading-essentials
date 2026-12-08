@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 local Shopping = ns.Shopping
 local Colors = UI.Colors
@@ -36,6 +38,7 @@ local craftsBox, totalText, infoText, warningText, quantityBox, goodButton, buyB
 local active = false
 local recipes, rows = {}, {}
 local selectedRecipe = nil
+---@type table? The selected row of the shopping list.
 local current = nil
 -- "idle", "searching", "ready", "pricing" (asked for the exact price), "priced", "buying".
 local state = "idle"
@@ -403,6 +406,7 @@ ns.OnEvent("PLAYER_REGEN_ENABLED", ApplyShortcuts)
 ns.Subscribe("SELL_SHORTCUTS_CHANGED", ApplyShortcuts)
 
 -- Whether the view is on screen: it follows its data and holds the keys only then.
+---@param isActive boolean
 function UI.SetShoppingActive(isActive)
     if active == isActive then
         return
@@ -686,6 +690,8 @@ local function BuildList(right)
     previousButton:SetPoint("RIGHT", nextButton, "LEFT", -6, 0)
 end
 
+---@param parent Frame
+---@return Frame view
 function UI.CreateShoppingView(parent)
     view = CreateFrame("Frame", nil, parent)
     local left = CreateFrame("Frame", nil, view)

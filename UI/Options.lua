@@ -1,5 +1,8 @@
-local addonName, ns = ...
+local addonName = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 local L = ns.L
+---@class TradingEssentials.UI
 local UI = ns.UI
 
 -- Trading Essentials's page in the game's options, under AddOns. Its controls read and write

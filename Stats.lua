@@ -1,5 +1,7 @@
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
+---@class TradingEssentials.Stats
 local Stats = {}
 ns.Stats = Stats
 
@@ -8,6 +10,8 @@ local SECONDS_PER_DAY = 86400
 
 -- Cash effect of a ledger entry. Sale deposits come back with the payment, so
 -- deposits are paid on "post" and refunded on "sold".
+---@param entry TradingEssentials.LedgerEntry
+---@return integer
 function Stats.Net(entry)
     if entry.kind == "sold" then
         return (entry.gross or 0) + (entry.deposit or 0) - (entry.cut or 0)
@@ -49,6 +53,8 @@ end
 
 -- options: since (timestamp), char (character key). unpricedPurchases counts the
 -- purchases left out of the totals, as what they cost is not known.
+---@param options? { since?: integer, char?: string }
+---@return table summary
 function Stats.Summarize(options)
     options = options or {}
     local summary = {
@@ -116,6 +122,8 @@ end
 
 -- Time ----------------------------------------------------------------------
 
+---@param t integer
+---@return integer
 local function StartOfDay(t)
     local d = date("*t", t)
     return time({ year = d.year, month = d.month, day = d.day, hour = 0, min = 0, sec = 0 })
@@ -124,12 +132,17 @@ Stats.StartOfDay = StartOfDay
 
 -- Measured between midnights, offset to noon so that a 23 or 25 hour day from a
 -- clock change still rounds to the right number of days.
+---@param startMidnight integer
+---@param t integer
+---@return integer
 local function DaysSince(startMidnight, t)
     return math.floor((StartOfDay(t) + SECONDS_PER_DAY / 2 - startMidnight) / SECONDS_PER_DAY)
 end
 Stats.DaysSince = DaysSince
 
 -- Midnight at the start of a period that includes today, or nil for "all time".
+---@param days? integer
+---@return integer?
 function Stats.PeriodStart(days)
     if not days or days <= 0 then
         return nil
@@ -142,6 +155,10 @@ end
 
 -- Splits the period into at most maxBars equal buckets, including empty ones so
 -- that the time axis stays continuous. Returns the bars and the bucket length in days.
+---@param options { since?: integer, char?: string }
+---@param maxBars integer
+---@return table[] bars
+---@return integer bucketDays
 function Stats.BuildSeries(options, maxBars)
     local matching = {}
     local earliest
@@ -186,6 +203,8 @@ end
 -- Pricing -------------------------------------------------------------------
 
 -- The units of each item sold since a time, by item ID.
+---@param since integer
+---@return table<integer, integer>
 function Stats.GetSoldQuantities(since)
     local sold = {}
     for _, entry in ipairs(ns.db.ledger) do
@@ -232,6 +251,8 @@ end
 
 -- { average, last } for an item, or nil when it was never sold. average is nil
 -- when no sale falls within the window, and last is a ledger entry.
+---@param itemID integer
+---@return { average?: number, last: TradingEssentials.LedgerEntry }?
 function Stats.GetSaleStats(itemID)
     saleStats = saleStats or BuildSaleStats()
     return saleStats[itemID]
@@ -243,6 +264,8 @@ local function AverageSalePrice(itemID)
 end
 
 -- Auctionator's price for an item, if it is installed and knows one.
+---@param itemID integer
+---@return integer?
 function Stats.GetAuctionatorPrice(itemID)
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     if api and api.GetAuctionPriceByItemID then
@@ -255,6 +278,8 @@ end
 
 -- How many days ago Auctionator last saw an item on sale: 0 for today, and nil when
 -- it never did or more than three weeks ago.
+---@param itemID integer
+---@return integer? days
 function Stats.GetAuctionatorAge(itemID)
     local api = Auctionator and Auctionator.API and Auctionator.API.v1
     if api and api.GetAuctionAgeByItemID then
@@ -267,6 +292,10 @@ end
 
 -- Current unit value of an item, where it comes from ("auctionator", "scan" or
 -- "sales"), and for a scan when the item was last seen on sale.
+---@param itemID integer
+---@return number? price
+---@return "auctionator"|"scan"|"sales"|nil source
+---@return integer? seenAt
 function Stats.GetUnitPrice(itemID)
     local price = Stats.GetAuctionatorPrice(itemID)
     if price then

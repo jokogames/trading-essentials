@@ -2,7 +2,8 @@ if GetLocale() ~= "enGB" then
     return
 end
 
-local _, ns = ...
+---@class TradingEssentials
+local ns = select(2, ...)
 
 -- Same words as the keys: only the order of day and month differs.
 ns.Translation = {
