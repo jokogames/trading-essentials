@@ -1,7 +1,10 @@
 name: CI
 
-# Runs only on a version tag (v*): luacheck, the StyLua format check, and the addon's test suite
-# under Lua 5.1, the WoW client's Lua.
+# Runs only on a version tag (v*):
+# - Build: luacheck, the StyLua format check, and the addon's test suite under Lua 5.1, the WoW
+#   client's Lua.
+# - Release: packages the addon as CurseForge does (.pkgmeta, BigWigsMods packager, nothing
+#   uploaded) and makes the GitHub release of the tag with the zip, marked latest.
 
 on:
   push:
@@ -40,3 +43,31 @@ jobs:
 
       - name: Tests
         run: python tests/run.py
+
+  release:
+    name: Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+          pandoc: false
+
+      # Under a name that never changes, for links to releases/latest/download/TradingEssentials.zip.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp .release/TradingEssentials-*.zip TradingEssentials.zip
+          gh release create "$GITHUB_REF_NAME" TradingEssentials.zip \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --latest

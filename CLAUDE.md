@@ -28,7 +28,8 @@ stylua .                             # stylua.toml; CI runs stylua --check .
 ```
 
 CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs luacheck, the StyLua check and the test
-suite on Lua 5.1; it deploys nothing. Releases go through CurseForge (docs/development.md).
+suite on Lua 5.1, then makes the GitHub release of the tag with the packaged zip (marked latest). It
+deploys nothing; releases go through CurseForge (docs/development.md).
 
 ## Decisions
 

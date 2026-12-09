@@ -34,7 +34,7 @@ Frames use the game's widget types (`Frame`, `Button`, `EditBox`, `GameTooltip`,
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs only when a version tag (`v*`) is pushed: luacheck, the StyLua check, then the test suite. Nothing runs on branch pushes or pull requests. It is the only check: the addon itself only runs in the game client, so there is nothing to deploy from CI. Releases go through CurseForge, below.
+`.github/workflows/ci.yml` runs only when a version tag (`v*`) is pushed: luacheck, the StyLua check, then the test suite. Nothing runs on branch pushes or pull requests. It is the only check: the addon itself only runs in the game client, so there is nothing to deploy from CI. Then a Release job packages the addon from `.pkgmeta` with the BigWigsMods packager (nothing uploaded; CurseForge still packages through its webhook) and makes the GitHub release of the tag with the zip, under a fixed name (`releases/latest/download/TradingEssentials.zip`), marked latest. Releases go through CurseForge, below.
 
 ## Publishing on CurseForge
 
