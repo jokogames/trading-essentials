@@ -37,7 +37,8 @@ deploys nothing; releases go through CurseForge (docs/development.md).
   (`TradingEssentials`), saved variables (`TradingEssentialsDB`), globals, `/tradingessentials`. No
   migration from Trading Book: its saved data was deleted, its tags removed, and versions restart at
   v1.0.0. The CurseForge slug is still `trading-book` until renamed there.
-- 2026-11-17: the icon is a CC0 drawing of a pile of gold coins (OpenClipart), `art/icon.svg`.
+- 2026-12-15: the icon is a rising chart and a gold coin on green (`art/icon.svg`, CC0), one of the Joko Games logos, made in
+  `jokogames/jokogames` (docs/development.md).
 - 2026-11-23: the GitHub repository moved to `star-racer/trading-essentials`; the old
   `primo-ideas/trading-book` is no longer the remote.
 - 2026-11-24: the history is two commits: `License`, by the user (Joko Games, on purpose, not to be

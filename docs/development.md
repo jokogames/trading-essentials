@@ -85,15 +85,9 @@ The tag name becomes the addon's version. A tag containing `alpha` or `beta` pub
 
 ## The icon
 
-The icon is a pile of gold coins, "Pile of Golden Coins Vector" from OpenClipart, in the public domain (CC0): <https://freesvg.org/pile-of-golden-coins-vector>. Its source is `art/icon.svg`. `art/icon.png` is that drawing at 512 x 512 on a transparent background, the coins 496 pixels wide and centered, rendered with a headless browser (for instance Chrome's `--headless --screenshot --default-background-color=00000000 --window-size=512,512` on a page holding only the image).
+A rising chart whose last bar carries a gold coin, on a green tile: one of the Joko Games logos, drawn for this project and dedicated to the public domain (CC0 1.0). Its source is in the repository [jokogames/jokogames](https://github.com/jokogames/jokogames/tree/main/logos), with the tool that renders it: `icon.svg` and `icon.png` (512 x 512) in `art/`, and `Media/Icon.tga`, an uncompressed 32-bit TGA of 64 x 64, since the client reads TGA (and BLP) textures with sides a power of two.
 
-The client reads TGA (and BLP) textures, with sides a power of two. After changing `art/icon.png`, rebuild `Media/Icon.tga` from it, an uncompressed 32-bit TGA of 64 x 64, with Pillow (`pip install pillow`):
-
-```powershell
-python -c "from PIL import Image; Image.open('art/icon.png').convert('RGBA').resize((64, 64), Image.LANCZOS).save('Media/Icon.tga')"
-```
-
-Then restart WoW: a texture file new to the addon folder is only found at launch. On CurseForge, upload `art/icon.png` as the project icon.
+After a change, restart WoW: a texture file new to the addon folder is only found at launch. On CurseForge, upload `art/icon.png` as the project icon.
 
 ## Settings and taint
 
